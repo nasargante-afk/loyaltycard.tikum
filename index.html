@@ -497,37 +497,50 @@ const auth = app ? getAuth(app) : null;
         let pendingConfirmAction = null;
 
         // Inisialisasi Auth & Listener Firestore
-        async function initApp() {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
+    async function initApp() {
+  try {
+    if (db && auth) {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+      currentUser = auth.currentUser;
+      if (!currentUser) {
+        throw new Error('Autentikasi gagal.');
+      }
+      setupRealtimeListeners();
+    } else {
+      // Mode fallback lokal (GitHub Pages tanpa Firebase aktif)
+      const savedCustomers = localStorage.getItem('tikum_loyalty_customers_v1');
+      const savedSettings = localStorage.getItem('tikum_loyalty_settings_v1');
+      if (savedCustomers) customersData = JSON.parse(savedCustomers);
+      if (savedSettings) appSettings = { ...appSettings, ...JSON.parse(savedSettings) };
+      if (typeof renderAdminCustomers === 'function') renderAdminCustomers();
+      if (typeof renderCustomerView === 'function') renderCustomerView();
+    }
 
-                if (!currentUser) {
-                    throw new Error("Autentikasi gagal.");
-                }
+    const urlParams = new URLSearchParams(window.location.search);
+    const startInRegister = urlParams.get('mode') === 'register';
 
-                // Cek parameter URL jika datang dari scan QR (?mode=register)
-                const urlParams = new URLSearchParams(window.location.search);
-                const startInRegister = urlParams.get('mode') === 'register';
+    document.getElementById('global-loader').classList.add('hidden');
+    document.getElementById('view-customer').classList.remove('hidden');
+    if (startInRegister && typeof window.switchCustomerTab === 'function') {
+      window.switchCustomerTab('register');
+    }
+  } catch (err) {
+    console.error('Mode lokal aktif setelah gagal konek cloud:', err);
+    const savedCustomers = localStorage.getItem('tikum_loyalty_customers_v1');
+    const savedSettings = localStorage.getItem('tikum_loyalty_settings_v1');
+    if (savedCustomers) customersData = JSON.parse(savedCustomers);
+    if (savedSettings) appSettings = { ...appSettings, ...JSON.parse(savedSettings) };
+    if (typeof renderAdminCustomers === 'function') renderAdminCustomers();
+    if (typeof renderCustomerView === 'function') renderCustomerView();
 
-                setupRealtimeListeners();
-
-                document.getElementById('global-loader').classList.add('hidden');
-                document.getElementById('view-customer').classList.remove('hidden');
-                if (startInRegister) {
-                    window.switchCustomerTab('register');
-                }
-                lucide.createIcons();
-            } catch (err) {
-                console.error("Init error:", err);
-                showToast("Gagal terhubung ke database.", "error");
-            }
-        }
-
+    document.getElementById('global-loader').classList.add('hidden');
+    document.getElementById('view-customer').classList.remove('hidden');
+  }
+}
         function setupRealtimeListeners() {
             if (!currentUser) return;
 
