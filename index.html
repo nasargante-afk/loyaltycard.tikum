@@ -1,20 +1,17 @@
+index.html
+100%
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loyalty Card - Kedai Titik Kumpul</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Playfair Display untuk aksen coffee shop -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- QRCode.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
     <script>
         tailwind.config = {
             theme: {
@@ -64,18 +61,18 @@
             background-size: 16px 16px;
         }
     </style>
-<link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#3b2314" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#3b2314" />
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- Header / Navigasi Utama -->
+    <!-- Header (Khusus Pelanggan, tanpa tombol Kasir/Admin) -->
     <header class="bg-espresso-900 text-cream-50 shadow-lg sticky top-0 z-30 border-b border-espresso-800">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMode('customer')">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="logoutCustomer()">
                 <div class="w-10 h-10 rounded-full bg-caramel-500 flex items-center justify-center text-espresso-950 shadow-inner shrink-0">
                     <i data-lucide="coffee" class="w-5 h-5 stroke-[2.5]"></i>
                 </div>
@@ -84,31 +81,19 @@
                     <p class="text-[11px] text-caramel-400 font-medium">@tikum.pangkep • Digital Loyalty</p>
                 </div>
             </div>
-
-            <!-- Switcher Mode Pelanggan vs Admin -->
-            <div class="flex bg-espresso-950/80 p-1 rounded-xl border border-espresso-700/60">
-                <button id="nav-customer" onclick="switchMode('customer')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-caramel-500 text-espresso-950 shadow-sm">
-                    <i data-lucide="credit-card" class="w-4 h-4"></i>
-                    <span>Pelanggan</span>
-                </button>
-                <button id="nav-admin" onclick="switchMode('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-cream-200 hover:text-white">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>Kasir / Admin</span>
-                </button>
-            </div>
+            <span class="px-3 py-1 rounded-full bg-espresso-800 text-caramel-400 text-xs font-medium border border-espresso-700/70">
+                Member Card
+            </span>
         </div>
     </header>
 
-    <!-- Main Content Container -->
+    <!-- Main Content -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
-
-        <!-- Loading State Awal -->
         <div id="global-loader" class="flex flex-col items-center justify-center py-20 text-espresso-700">
             <div class="w-10 h-10 border-4 border-caramel-500 border-t-transparent rounded-full animate-spin mb-3"></div>
             <p class="text-sm font-medium">Menghubungkan ke Kedai Titik Kumpul...</p>
         </div>
 
-        <!-- 1. MODE PELANGGAN -->
         <section id="view-customer" class="hidden space-y-6 max-w-xl mx-auto">
             <div id="customer-auth-panel" class="space-y-5">
                 <div class="bg-espresso-900 rounded-3xl p-6 sm:p-8 text-cream-50 relative overflow-hidden shadow-xl border border-espresso-800">
@@ -148,7 +133,7 @@
                             Buka Kartu Digital Saya
                         </button>
                         <div class="pt-2 text-center">
-                            <button onclick="openQrModal('customer')" class="inline-flex items-center gap-1.5 text-xs font-medium text-caramel-600 hover:text-caramel-500 transition">
+                            <button onclick="openQrModal()" class="inline-flex items-center gap-1.5 text-xs font-medium text-caramel-600 hover:text-caramel-500 transition">
                                 <i data-lucide="qr-code" class="w-4 h-4"></i>
                                 Lihat QR Code Registrasi
                             </button>
@@ -240,118 +225,10 @@
                 </div>
             </div>
         </section>
-
-        <!-- 2. MODE ADMIN / KASIR -->
-        <section id="view-admin" class="hidden space-y-6">
-            <div id="admin-pin-panel" class="max-w-sm mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-cream-200 text-center space-y-5 mt-6">
-                <div class="w-14 h-14 bg-espresso-900 text-caramel-400 rounded-2xl flex items-center justify-center mx-auto shadow-md">
-                    <i data-lucide="lock" class="w-7 h-7"></i>
-                </div>
-                <div>
-                    <h2 class="font-serif text-2xl font-bold text-espresso-900">Akses Kasir / Admin</h2>
-                    <p class="text-xs text-espresso-600 mt-1">Masukkan PIN untuk mengelola stempel & data pelanggan.</p>
-                </div>
-                <div class="space-y-3">
-                    <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••"
-                        class="w-full text-center text-2xl tracking-[0.5em] font-mono py-3 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500">
-                    <p class="text-[11px] text-espresso-600 bg-cream-100 py-1.5 px-3 rounded-lg inline-block">
-                        PIN Default: <strong class="font-mono text-espresso-900">1234</strong> (dapat diubah di Pengaturan)
-                    </p>
-                </div>
-                <button onclick="verifyAdminPin()" class="w-full bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold py-3 rounded-xl shadow-md transition">
-                    Masuk Dashboard
-                </button>
-            </div>
-
-            <div id="admin-dashboard-panel" class="hidden space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl shadow-sm border border-cream-200">
-                    <div>
-                        <h2 class="font-serif text-2xl font-bold text-espresso-900">Dashboard Kasir</h2>
-                        <p class="text-xs text-espresso-600">Kelola stempel, klaim hadiah, dan registrasi pelanggan Kedai Titik Kumpul.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="openQrModal('admin')" class="bg-caramel-500 hover:bg-caramel-600 text-espresso-950 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
-                            <i data-lucide="qr-code" class="w-4 h-4"></i>
-                            QR Registrasi Meja
-                        </button>
-                        <button onclick="openSettingsModal()" class="bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2">
-                            <i data-lucide="settings" class="w-4 h-4"></i>
-                            Pengaturan
-                        </button>
-                        <button onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-3 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5" title="Keluar Admin">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-espresso-900 text-cream-50 p-5 rounded-2xl shadow-md flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-cream-300 font-medium">Total Pelanggan</p>
-                            <h3 id="stat-total-customers" class="text-3xl font-bold mt-1">0</h3>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-espresso-800 text-caramel-400 flex items-center justify-center">
-                            <i data-lucide="users" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-cream-200 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-espresso-600 font-medium">Stempel Aktif Beredar</p>
-                            <h3 id="stat-active-stamps" class="text-3xl font-bold text-espresso-900 mt-1">0</h3>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-cream-100 text-caramel-600 flex items-center justify-center">
-                            <i data-lucide="stamp" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-cream-200 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-espresso-600 font-medium">Total Hadiah Diklaim</p>
-                            <h3 id="stat-total-redeemed" class="text-3xl font-bold text-caramel-600 mt-1">0</h3>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                            <i data-lucide="gift" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-3xl shadow-sm border border-cream-200 overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cream-50/50">
-                        <h3 class="font-bold text-espresso-900 flex items-center gap-2">
-                            <i data-lucide="list" class="w-4 h-4 text-caramel-600"></i>
-                            Daftar Pelanggan
-                        </h3>
-                        <div class="relative w-full sm:w-72">
-                            <i data-lucide="search" class="w-4 h-4 text-espresso-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="admin-search-input" oninput="renderAdminCustomerList()" placeholder="Cari nama atau nomor HP..."
-                                class="w-full pl-9 pr-4 py-2 rounded-xl border border-cream-300 bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm">
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-cream-100/70 text-espresso-700 text-xs uppercase tracking-wider border-b border-cream-200">
-                                    <th class="px-5 py-3.5 font-semibold">Pelanggan</th>
-                                    <th class="px-5 py-3.5 font-semibold">Progres Stempel</th>
-                                    <th class="px-5 py-3.5 font-semibold hidden sm:table-cell">Total Reward</th>
-                                    <th class="px-5 py-3.5 font-semibold text-right">Aksi Kasir</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-customer-table" class="divide-y divide-cream-200 text-sm"></tbody>
-                        </table>
-                    </div>
-                    <div id="admin-empty-state" class="hidden py-12 text-center text-espresso-600">
-                        <i data-lucide="coffee" class="w-10 h-10 mx-auto text-cream-300 mb-2"></i>
-                        <p class="text-sm font-medium">Belum ada pelanggan yang sesuai pencarian.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
 
-    <!-- Footer -->
     <footer class="py-5 text-center text-xs text-espresso-600 border-t border-cream-200 bg-cream-50">
-        © 2026 Kedai Titik Kumpul (@tikum.pangkep) • Sistem Loyalty Card Digital
+        &copy; 2026 Kedai Titik Kumpul (@tikum.pangkep) • Sistem Loyalty Card Digital
     </footer>
 
     <!-- MODAL QR -->
@@ -378,61 +255,10 @@
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN -->
-    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-cream-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
-                <h3 class="font-serif text-lg font-bold text-espresso-900">Pengaturan Kedai</h3>
-                <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-lg hover:bg-cream-100 text-espresso-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-espresso-800 mb-1">Target Stempel per Hadiah</label>
-                    <input type="number" id="setting-target-stamps" min="3" max="20" class="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-espresso-800 mb-1">PIN Admin Kasir</label>
-                    <input type="text" id="setting-admin-pin" maxlength="8" class="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm font-mono">
-                </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-                <button onclick="saveSettings()" class="flex-1 bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Simpan Perubahan
-                </button>
-                <button onclick="closeModal('modal-settings')" class="flex-1 bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Batal
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL KONFIRMASI -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-cream-200 text-center space-y-4">
-            <div id="confirm-icon-box" class="w-12 h-12 rounded-2xl bg-caramel-500/20 text-caramel-600 flex items-center justify-center mx-auto">
-                <i data-lucide="help-circle" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 id="confirm-title" class="font-bold text-espresso-900 text-base">Konfirmasi</h3>
-                <p id="confirm-message" class="text-xs text-espresso-600 mt-1">Apakah Anda yakin?</p>
-            </div>
-            <div class="flex gap-2 pt-1">
-                <button id="confirm-yes-btn" class="flex-1 bg-caramel-500 hover:bg-caramel-600 text-espresso-950 font-bold py-2.5 rounded-xl text-sm transition">
-                    Ya, Lanjutkan
-                </button>
-                <button onclick="closeModal('modal-confirm')" class="flex-1 bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Batal
-                </button>
-            </div>
-        </div>
-    </div>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'tikum-loyalty-app';
         const firebaseConfig =
@@ -448,8 +274,10 @@
         let customersData = [];
         let appSettings = { targetStamps: 10, adminPin: '1234' };
         let activeCustomerPhone = null;
-        let isAdminLoggedIn = false;
-        let pendingConfirmAction = null;
+
+        function normalizePhone(phone) {
+            return String(phone || '').replace(/[^0-9]/g, '');
+        }
 
         function saveLocalLoyaltyData() {
             localStorage.setItem('tikum_loyalty_customers_v1', JSON.stringify(customersData));
@@ -477,86 +305,6 @@
             return customersData.findIndex(
                 (c) => c.id === phoneOrId || c.phone === phoneOrId || normalizePhone(c.phone) === norm
             );
-        }
-
-        function syncViewsAfterChange() {
-            saveLocalLoyaltyData();
-            updateTargetLabels();
-            if (activeCustomerPhone) renderCustomerCard();
-            if (isAdminLoggedIn) renderAdminDashboard();
-        }
-
-        async function initApp() {
-            loadLocalLoyaltyData();
-            updateTargetLabels();
-
-            try {
-                if (db && auth) {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    currentUser = auth.currentUser;
-                    if (!currentUser) {
-                        throw new Error('Autentikasi gagal.');
-                    }
-                    setupRealtimeListeners();
-                }
-            } catch (err) {
-                console.warn('Mode lokal aktif:', err);
-            } finally {
-                const urlParams = new URLSearchParams(window.location.search);
-                const startInRegister = urlParams.get('mode') === 'register';
-
-                document.getElementById('global-loader').classList.add('hidden');
-                document.getElementById('view-customer').classList.remove('hidden');
-                if (startInRegister && typeof window.switchCustomerTab === 'function') {
-                    window.switchCustomerTab('register');
-                }
-                lucide.createIcons();
-            }
-        }
-
-        function setupRealtimeListeners() {
-            if (!db || !currentUser) return;
-
-            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-            onSnapshot(settingsRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    appSettings.targetStamps = Number(data.targetStamps) || 10;
-                    appSettings.adminPin = String(data.adminPin || '1234');
-                } else if (db) {
-                    setDoc(settingsRef, appSettings).catch(console.error);
-                }
-                updateTargetLabels();
-                if (activeCustomerPhone) renderCustomerCard();
-                if (isAdminLoggedIn) renderAdminDashboard();
-            }, (error) => {
-                console.error("Settings listener error:", error);
-            });
-
-            const customersRef = collection(db, 'artifacts', appId, 'public', 'data', 'customers');
-            onSnapshot(customersRef, (snapshot) => {
-                const remoteCustomers = [];
-                snapshot.forEach((docSnap) => {
-                    remoteCustomers.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                remoteCustomers.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                if (remoteCustomers.length > 0 || customersData.length === 0) {
-                    customersData = remoteCustomers;
-                    saveLocalLoyaltyData();
-                }
-                if (activeCustomerPhone) renderCustomerCard();
-                if (isAdminLoggedIn) renderAdminDashboard();
-            }, (error) => {
-                console.error("Customers listener error:", error);
-            });
-        }
-
-        function normalizePhone(phone) {
-            return String(phone || '').replace(/[^0-9]/g, '');
         }
 
         function updateTargetLabels() {
@@ -599,46 +347,6 @@
             document.getElementById(id).classList.add('hidden');
         };
 
-        function showConfirm(title, message, onYes) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            pendingConfirmAction = onYes;
-            document.getElementById('modal-confirm').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-            closeModal('modal-confirm');
-            if (typeof pendingConfirmAction === 'function') {
-                const action = pendingConfirmAction;
-                pendingConfirmAction = null;
-                action();
-            }
-        });
-
-        window.switchMode = function(mode) {
-            const viewCustomer = document.getElementById('view-customer');
-            const viewAdmin = document.getElementById('view-admin');
-            const navCustomer = document.getElementById('nav-customer');
-            const navAdmin = document.getElementById('nav-admin');
-
-            if (mode === 'customer') {
-                viewCustomer.classList.remove('hidden');
-                viewAdmin.classList.add('hidden');
-                navCustomer.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-caramel-500 text-espresso-950 shadow-sm";
-                navAdmin.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-cream-200 hover:text-white";
-            } else {
-                viewCustomer.classList.add('hidden');
-                viewAdmin.classList.remove('hidden');
-                navAdmin.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-caramel-500 text-espresso-950 shadow-sm";
-                navCustomer.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-cream-200 hover:text-white";
-                if (isAdminLoggedIn) {
-                    renderAdminDashboard();
-                }
-            }
-            lucide.createIcons();
-        };
-
         window.switchCustomerTab = function(tab) {
             const tabLogin = document.getElementById('tab-login');
             const tabRegister = document.getElementById('tab-register');
@@ -676,7 +384,6 @@
 
         window.openRegisterFromQr = function() {
             closeModal('modal-qr');
-            window.switchMode('customer');
             window.logoutCustomer();
             window.switchCustomerTab('register');
             showToast("Silakan isi data untuk mendaftar.", "info");
@@ -715,7 +422,7 @@
 
             customersData = [newCustomer, ...customersData];
             activeCustomerPhone = phoneInput;
-            syncViewsAfterChange();
+            saveLocalLoyaltyData();
 
             if (db && currentUser) {
                 try {
@@ -849,229 +556,67 @@
             lucide.createIcons();
         }
 
-        window.verifyAdminPin = function() {
-            const input = document.getElementById('admin-pin-input').value.trim();
-            if (input === appSettings.adminPin) {
-                isAdminLoggedIn = true;
-                document.getElementById('admin-pin-input').value = '';
-                document.getElementById('admin-pin-panel').classList.add('hidden');
-                document.getElementById('admin-dashboard-panel').classList.remove('hidden');
-                renderAdminDashboard();
-                showToast("Berhasil masuk Dashboard Kasir.", "success");
-            } else {
-                showToast("PIN Admin salah!", "error");
-            }
-        };
+        function setupRealtimeListeners() {
+            if (!db || !currentUser) return;
 
-        window.logoutAdmin = function() {
-            isAdminLoggedIn = false;
-            document.getElementById('admin-dashboard-panel').classList.add('hidden');
-            document.getElementById('admin-pin-panel').classList.remove('hidden');
-        };
+            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+            onSnapshot(settingsRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    appSettings.targetStamps = Number(data.targetStamps) || 10;
+                    appSettings.adminPin = String(data.adminPin || '1234');
+                }
+                updateTargetLabels();
+                if (activeCustomerPhone) renderCustomerCard();
+            }, (error) => {
+                console.error("Settings listener error:", error);
+            });
 
-        function renderAdminDashboard() {
-            const totalCustomers = customersData.length;
-            const totalActiveStamps = customersData.reduce((sum, c) => sum + (Number(c.stamps) || 0), 0);
-            const totalRedeemed = customersData.reduce((sum, c) => sum + (Number(c.totalRedeemed) || 0), 0);
-
-            document.getElementById('stat-total-customers').textContent = totalCustomers;
-            document.getElementById('stat-active-stamps').textContent = totalActiveStamps;
-            document.getElementById('stat-total-redeemed').textContent = totalRedeemed;
-
-            window.renderAdminCustomerList();
+            const customersRef = collection(db, 'artifacts', appId, 'public', 'data', 'customers');
+            onSnapshot(customersRef, (snapshot) => {
+                const remoteCustomers = [];
+                snapshot.forEach((docSnap) => {
+                    remoteCustomers.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                remoteCustomers.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                if (remoteCustomers.length > 0 || customersData.length === 0) {
+                    customersData = remoteCustomers;
+                    saveLocalLoyaltyData();
+                }
+                if (activeCustomerPhone) renderCustomerCard();
+            }, (error) => {
+                console.error("Customers listener error:", error);
+            });
         }
 
-        window.renderAdminCustomerList = function() {
-            const query = document.getElementById('admin-search-input').value.trim().toLowerCase();
-            const tbody = document.getElementById('admin-customer-table');
-            const emptyState = document.getElementById('admin-empty-state');
-            const target = appSettings.targetStamps;
+        async function initApp() {
+            loadLocalLoyaltyData();
+            updateTargetLabels();
 
-            const filtered = customersData.filter(c =>
-                (c.name || '').toLowerCase().includes(query) ||
-                (c.phone || '').includes(query)
-            );
-
-            tbody.innerHTML = '';
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            filtered.forEach(c => {
-                const stamps = Number(c.stamps) || 0;
-                const isFull = stamps >= target;
-                const pct = Math.min(100, Math.round((stamps / target) * 100));
-                const safeId = c.id || c.phone;
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-50/70 transition";
-                tr.innerHTML = `
-                    <td class="px-5 py-3.5">
-                        <div class="font-semibold text-espresso-900">${c.name}</div>
-                        <div class="text-xs text-espresso-600 font-mono">${c.phone}</div>
-                    </td>
-                    <td class="px-5 py-3.5">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="font-bold text-sm ${isFull ? 'text-caramel-600' : 'text-espresso-900'}">${stamps} / ${target}</span>
-                            ${isFull ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-caramel-500 text-espresso-950 rounded-full">Siap Klaim</span>' : ''}
-                        </div>
-                        <div class="w-24 sm:w-32 h-2 bg-cream-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-caramel-500 rounded-full transition-all" style="width: ${pct}%"></div>
-                        </div>
-                    </td>
-                    <td class="px-5 py-3.5 hidden sm:table-cell font-semibold text-espresso-800">
-                        ${c.totalRedeemed || 0}x
-                    </td>
-                    <td class="px-5 py-3.5 text-right">
-                        <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                            <button onclick="adminUpdateStamp('${safeId}', -1)" ${stamps <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-cream-200 hover:bg-cream-300 disabled:opacity-40 text-espresso-900 text-xs font-bold transition" title="Kurangi 1 stempel">
-                                -1
-                            </button>
-                            <button onclick="adminUpdateStamp('${safeId}', 1)" class="px-3 py-1.5 rounded-lg bg-espresso-900 hover:bg-espresso-800 text-cream-50 text-xs font-bold shadow-sm transition flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Stamp
-                            </button>
-                            ${isFull ? `
-                            <button onclick="adminRedeemReward('${safeId}')" class="px-3 py-1.5 rounded-lg bg-caramel-500 hover:bg-caramel-600 text-espresso-950 text-xs font-bold shadow-sm transition flex items-center gap-1">
-                                <i data-lucide="gift" class="w-3.5 h-3.5"></i> Redeem
-                            </button>` : ''}
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-            lucide.createIcons();
-        };
-
-        window.adminUpdateStamp = function(phoneId, delta) {
-            const idx = findCustomerIndex(phoneId);
-            if (idx === -1) return;
-            const customer = customersData[idx];
-            const actionLabel = delta > 0 ? 'Tambah +1 Stempel' : 'Kurangi -1 Stempel';
-
-            showConfirm(
-                actionLabel,
-                `${actionLabel} untuk ${customer.name} (${customer.phone})?`,
-                async () => {
-                    const newStamps = Math.max(0, (Number(customer.stamps) || 0) + delta);
-                    const now = Date.now();
-                    const newHistory = [
-                        ...(Array.isArray(customer.history) ? customer.history : []),
-                        {
-                            type: delta > 0 ? 'add' : 'minus',
-                            text: delta > 0 ? 'Kasir menambahkan +1 stempel' : 'Koreksi -1 stempel oleh kasir',
-                            time: now
-                        }
-                    ];
-
-                    customersData[idx] = {
-                        ...customer,
-                        stamps: newStamps,
-                        history: newHistory,
-                        updatedAt: now
-                    };
-                    syncViewsAfterChange();
-
-                    if (db && currentUser) {
-                        try {
-                            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'customers', customer.id || phoneId);
-                            await updateDoc(ref, {
-                                stamps: newStamps,
-                                history: newHistory,
-                                updatedAt: now
-                            });
-                        } catch (err) {
-                            console.warn('Fallback localStorage saat update stempel:', err);
-                        }
+            try {
+                if (db && auth) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
                     }
-                    showToast(`Stempel ${customer.name} berhasil diperbarui (${newStamps}).`, "success");
+                    currentUser = auth.currentUser;
+                    if (currentUser) setupRealtimeListeners();
                 }
-            );
-        };
-
-        window.adminRedeemReward = function(phoneId) {
-            const idx = findCustomerIndex(phoneId);
-            if (idx === -1) return;
-            const customer = customersData[idx];
-
-            showConfirm(
-                "Klaim Hadiah Minuman Gratis",
-                `Reset stempel ${customer.name} ke 0 dan catat 1 hadiah telah diklaim?`,
-                async () => {
-                    const now = Date.now();
-                    const newRedeemed = (Number(customer.totalRedeemed) || 0) + 1;
-                    const newHistory = [
-                        ...(Array.isArray(customer.history) ? customer.history : []),
-                        {
-                            type: 'redeem',
-                            text: 'Klaim 1 Minuman Gratis (Semua Menu)',
-                            time: now
-                        }
-                    ];
-
-                    customersData[idx] = {
-                        ...customer,
-                        stamps: 0,
-                        totalRedeemed: newRedeemed,
-                        history: newHistory,
-                        updatedAt: now
-                    };
-                    syncViewsAfterChange();
-
-                    if (db && currentUser) {
-                        try {
-                            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'customers', customer.id || phoneId);
-                            await updateDoc(ref, {
-                                stamps: 0,
-                                totalRedeemed: newRedeemed,
-                                history: newHistory,
-                                updatedAt: now
-                            });
-                        } catch (err) {
-                            console.warn('Fallback localStorage saat redeem:', err);
-                        }
-                    }
-                    showToast(`Hadiah berhasil diklaim oleh ${customer.name}!`, "success");
-                }
-            );
-        };
-
-        window.openSettingsModal = function() {
-            document.getElementById('setting-target-stamps').value = appSettings.targetStamps;
-            document.getElementById('setting-admin-pin').value = appSettings.adminPin;
-            document.getElementById('modal-settings').classList.remove('hidden');
-        };
-
-        window.saveSettings = async function() {
-            const targetVal = Number(document.getElementById('setting-target-stamps').value);
-            const pinVal = document.getElementById('setting-admin-pin').value.trim();
-
-            if (targetVal < 3 || targetVal > 20 || pinVal.length < 4) {
-                showToast("Target minimal 3-20 dan PIN minimal 4 karakter.", "error");
-                return;
+            } catch (err) {
+                console.warn('Mode lokal aktif:', err);
+            } finally {
+                const urlParams = new URLSearchParams(window.location.search);
+                const startInRegister = urlParams.get('mode') === 'register';
+                document.getElementById('global-loader').classList.add('hidden');
+                document.getElementById('view-customer').classList.remove('hidden');
+                if (startInRegister) window.switchCustomerTab('register');
+                lucide.createIcons();
             }
-
-            appSettings = { targetStamps: targetVal, adminPin: pinVal };
-            syncViewsAfterChange();
-
-            if (db && currentUser) {
-                try {
-                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-                    await setDoc(settingsRef, {
-                        targetStamps: targetVal,
-                        adminPin: pinVal
-                    });
-                } catch (err) {
-                    console.warn('Fallback localStorage saat simpan pengaturan:', err);
-                }
-            }
-
-            closeModal('modal-settings');
-            showToast("Pengaturan kedai berhasil disimpan.", "success");
-        };
+        }
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
+Menampilkan index.html.
