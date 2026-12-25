@@ -495,6 +495,10 @@ const auth = app ? getAuth(app) : null;
         let activeCustomerPhone = null;
         let isAdminLoggedIn = false;
         let pendingConfirmAction = null;
+        function saveLocalLoyaltyData() {
+  localStorage.setItem('tikum_loyalty_customers_v1', JSON.stringify(customersData));
+  localStorage.setItem('tikum_loyalty_settings_v1', JSON.stringify(appSettings));
+}
 
         // Inisialisasi Auth & Listener Firestore
     async function initApp() {
@@ -1067,6 +1071,55 @@ const auth = app ? getAuth(app) : null;
 
         // Jalankan aplikasi saat window selesai dimuat
         window.addEventListener('DOMContentLoaded', initApp);
+        window.handleCustomerRegister = async function () {
+  const nameInput = document.getElementById('reg-name');
+  const phoneInput = document.getElementById('reg-phone');
+  const name = (nameInput?.value || '').trim();
+  const rawPhone = (phoneInput?.value || '').trim();
+  const phone = typeof normalizePhone === 'function' ? normalizePhone(rawPhone) : rawPhone;
+
+  if (!name || !phone) {
+    alert('Lengkapi Nama Lengkap dan Nomor HP / WhatsApp terlebih dahulu.');
+    return;
+  }
+
+  if (Array.isArray(customersData) && customersData.some((c) => c.phone === phone)) {
+    alert('Nomor HP ini sudah terdaftar. Silakan cek di tab Cek Kartu Saya.');
+    return;
+  }
+
+  const newCustomer = {
+    id: phone,
+    name,
+    phone,
+    stamps: 0,
+    totalRedeemed: 0,
+    updatedAt: Date.now(),
+  };
+
+  if (typeof db !== 'undefined' && db) {
+    try {
+      const customerRef = doc(db, 'artifacts', appId, 'public', 'data', 'customers', phone);
+      await setDoc(customerRef, newCustomer);
+    } catch (err) {
+      console.error('Gagal simpan ke Firestore, pakai localStorage:', err);
+      customersData = Array.isArray(customersData) ? [newCustomer, ...customersData] : [newCustomer];
+      saveLocalLoyaltyData();
+    }
+  } else {
+    customersData = Array.isArray(customersData) ? [newCustomer, ...customersData] : [newCustomer];
+    saveLocalLoyaltyData();
+  }
+
+  activeCustomerPhone = phone;
+  if (typeof renderCustomerCard === 'function') renderCustomerCard();
+  if (typeof renderAdminCustomers === 'function') renderAdminCustomers();
+  if (typeof switchCustomerTab === 'function') switchCustomerTab('login');
+
+  if (nameInput) nameInput.value = '';
+  if (phoneInput) phoneInput.value = '';
+  alert('Pendaftaran berhasil! Kartu digital Anda sudah siap.');
+};
     </script>
 </body>
 </html>
