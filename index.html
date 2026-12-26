@@ -5,272 +5,392 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Loyalty Card — Titik Kumpul Coffee</title>
   <link rel="icon" href="data:," />
-  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
-<body class="min-h-screen bg-[#EDEADF] text-[#2B1E18]">
-  <header class="bg-[#3D2B22] text-[#F5F2EB] px-4 py-4 shadow">
-    <div class="max-w-xl mx-auto flex items-center justify-between">
+<body class="min-h-screen bg-[#FDFADF] text-[#2B1E18]">
+  <main class="max-w-xl mx-auto px-4 py-6 space-y-5">
+    <!-- Header Brand -->
+    <header class="bg-[#3D2B22] text-[#F5F2EB] rounded-2xl px-5 py-4 shadow flex items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold tracking-tight">Titik Kumpul Coffee</h1>
-        <p id="brand-tagline" class="text-xs text-[#D4A373]">@tikum.pangkep • Digital Loyalty</p>
+        <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Digital Loyalty</p>
       </div>
-      <button id="btn-switch-member" type="button" class="hidden text-xs px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#6E4D3E]">
+      <button
+        id="change-phone-btn"
+        type="button"
+        class="hidden px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-semibold transition"
+      >
         Ganti Nomor
       </button>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-xl mx-auto p-4 space-y-4">
-    <!-- Form Masuk / Daftar Nomor HP -->
-    <section id="auth-card" class="bg-white rounded-2xl p-5 shadow-sm border border-[#E2DACB] space-y-4">
+    <!-- Form Cek / Daftar Nomor HP -->
+    <section id="lookup-section" class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-4">
       <div>
         <h2 class="text-base font-bold">Cek atau Daftar Kartu Stempel</h2>
-        <p class="text-xs text-[#6B574D]">Cukup masukkan nomor HP aktif Anda untuk melihat progres stempel.</p>
+        <p class="text-xs text-[#6B5B50] mt-1">Masukkan nomor WhatsApp Anda untuk membuka kartu stempel digital.</p>
       </div>
-      <form id="member-form" class="space-y-3">
+      <form id="lookup-form" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold mb-1" for="member-phone">Nomor HP (WhatsApp)</label>
-          <input id="member-phone" type="tel" required placeholder="0852xxxxxxxx"
-            class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#5C4033]" />
+          <label for="phone-input" class="block text-xs font-medium text-[#4A3B32] mb-1">Nomor HP (WhatsApp)</label>
+          <input
+            id="phone-input"
+            type="tel"
+            required
+            placeholder="Contoh: 082347034144"
+            class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+          />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1" for="member-name">Nama (opsional jika sudah terdaftar)</label>
-          <input id="member-name" type="text" placeholder="Nama Anda"
-            class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#5C4033]" />
+          <label for="name-input" class="block text-xs font-medium text-[#4A3B32] mb-1">Nama (jika member baru)</label>
+          <input
+            id="name-input"
+            type="text"
+            placeholder="Nama lengkap Anda"
+            class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+          />
         </div>
-        <button type="submit" class="w-full rounded-xl bg-[#5C4033] text-[#F5F2EB] py-2.5 text-sm font-semibold hover:bg-[#493227]">
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2.5 transition"
+        >
           Buka Kartu Saya
         </button>
       </form>
-      <p id="auth-error" class="text-xs text-red-600 hidden"></p>
+      <p id="lookup-status" class="text-xs text-[#6B5B50]"></p>
     </section>
 
     <!-- Kartu Member Aktif -->
-    <section id="member-card" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E2DACB] space-y-4">
+    <section id="card-section" class="hidden space-y-4">
+      <div id="loyalty-card-capture" class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-5">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs uppercase tracking-wider text-[#8A7A70]">Member Aktif</p>
-            <h2 id="display-name" class="text-xl font-bold">-</h2>
-            <p id="display-phone" class="text-xs text-[#6B574D]">-</p>
+            <p class="text-[11px] font-semibold tracking-wider uppercase text-[#7A6B60]">Member Aktif</p>
+            <h2 id="member-name" class="text-xl font-bold text-[#2B1E18] mt-0.5">Pelanggan</h2>
+            <p id="member-phone" class="text-xs text-[#6B5B50]"></p>
           </div>
-          <div class="text-right">
-            <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EDEADF] text-[#5C4033]">
-              Reward: <strong id="display-rewards">0</strong>x
-            </span>
-          </div>
+          <span id="member-claims" class="px-3 py-1 rounded-full bg-[#F5F0E6] text-[#3D2B22] text-xs font-semibold">
+            Reward: 0x
+          </span>
         </div>
 
-        <div id="stamp-grid" class="grid grid-cols-5 gap-2.5 py-2"></div>
+        <!-- Grid Stempel -->
+        <div id="stamp-grid" class="grid grid-cols-5 gap-2.5"></div>
 
-        <div class="flex items-center justify-between text-xs bg-[#F7F4EC] rounded-xl px-3.5 py-2.5">
-          <span id="progress-text" class="font-semibold text-[#3D2B22]">0 / 10 stempel</span>
-          <span id="reward-status" class="text-[#6B574D]">Menuju kopi gratis</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-download-card" type="button"
-            class="rounded-xl border border-[#5C4033] text-[#5C4033] py-2 text-xs font-semibold hover:bg-[#EDEADF]">
-            Simpan Gambar Kartu
-          </button>
-          <button id="btn-share-self" type="button"
-            class="rounded-xl bg-[#5C4033] text-[#F5F2EB] py-2 text-xs font-semibold hover:bg-[#493227]">
-            Kirim ke WA Saya
-          </button>
+        <!-- Progress -->
+        <div class="bg-[#FAF7F0] rounded-xl px-4 py-3 flex items-center justify-between text-xs border border-[#EFEAE0]">
+          <span id="stamp-progress" class="font-semibold text-[#2B1E18]">0 / 10 stempel</span>
+          <span id="stamp-remaining" class="text-[#6B5B50]">Kurang 10 lagi</span>
         </div>
       </div>
 
-      <!-- QR Code Member -->
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E2DACB] flex flex-col items-center text-center space-y-2">
-        <p class="text-xs font-semibold text-[#3D2B22]">Tunjukkan QR Ini ke Kasir</p>
-        <canvas id="member-qr" class="rounded-lg"></canvas>
-        <p id="member-id-label" class="text-[11px] text-[#8A7A70]"></p>
+      <!-- Tombol Aksi -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          id="save-card-btn"
+          type="button"
+          class="w-full rounded-xl bg-white hover:bg-[#FAF7F0] border border-[#5C4033] text-[#3D2B22] text-sm font-semibold py-2.5 transition"
+        >
+          Simpan Gambar Kartu
+        </button>
+        <button
+          id="share-wa-btn"
+          type="button"
+          class="w-full rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2.5 transition"
+        >
+          Kirim ke WA Saya
+        </button>
       </div>
 
-      <!-- Riwayat Stempel & Klaim -->
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E2DACB] space-y-3">
-        <h3 class="text-sm font-bold">Riwayat Stempel & Klaim</h3>
-        <ul id="logs-list" class="divide-y divide-[#EFECE4] text-xs"></ul>
+      <!-- QR Member (mengandung URL langsung ke kartu) -->
+      <div class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm text-center space-y-3">
+        <p class="text-xs font-semibold text-[#4A3B32]">Scan QR Ini untuk Buka Kartu</p>
+        <div class="flex flex-col items-center justify-center min-h-[168px]">
+          <canvas id="member-qr-canvas" class="hidden"></canvas>
+          <img id="member-qr-img" alt="QR Kartu Member" class="hidden w-40 h-40 rounded-xl border border-[#E2DACB]" />
+        </div>
+        <p id="member-card-url" class="text-[11px] text-[#7A6B60] break-all"></p>
       </div>
     </section>
   </main>
 
   <script type="module">
-    import { ensureAuth } from "./js/firebase.js";
+    import { ensureAuth, db } from "./js/firebase.js";
+    import * as waMod from "./js/wa-share.js";
     import {
-      normalizePhone,
-      subscribeSettings,
-      subscribeCustomer,
-      subscribeCustomerLogs,
-      registerOrOpenCustomer
-    } from "./js/store.js";
-    import { renderStampCardBlob } from "./js/card-canvas.js";
-    import { buildProgressMessage, shareCardToWhatsApp } from "./js/wa-share.js";
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const STORAGE_PHONE_KEY = "tikum_member_phone";
-    let settings = { targetStamps: 10, brandTagline: "@tikum.pangkep • Digital Loyalty" };
-    let currentCustomer = null;
-    let unsubCustomer = () => {};
-    let unsubLogs = () => {};
+    const STORAGE_PHONE_KEY = "tikum_member_phone_v1";
 
-    const authCard = document.getElementById("auth-card");
-    const memberCard = document.getElementById("member-card");
-    const memberForm = document.getElementById("member-form");
-    const authError = document.getElementById("auth-error");
-    const btnSwitchMember = document.getElementById("btn-switch-member");
+    const changePhoneBtn = document.getElementById("change-phone-btn");
+    const lookupSection = document.getElementById("lookup-section");
+    const lookupForm = document.getElementById("lookup-form");
+    const phoneInput = document.getElementById("phone-input");
+    const nameInput = document.getElementById("name-input");
+    const lookupStatus = document.getElementById("lookup-status");
 
-    function renderStamps(stamps, target) {
-      const grid = document.getElementById("stamp-grid");
-      grid.innerHTML = "";
-      for (let i = 0; i < target; i++) {
-        const filled = i < stamps;
-        const el = document.createElement("div");
-        el.className = `h-12 rounded-xl flex items-center justify-center font-bold text-sm border ${
-          filled
-            ? "bg-[#5C4033] text-[#F5F2EB] border-[#3D2B22]"
-            : "bg-[#F7F4EC] text-[#9C8D82] border-[#DFD7C5]"
-        }`;
-        el.textContent = filled ? "✓" : String(i + 1);
-        grid.appendChild(el);
+    const cardSection = document.getElementById("card-section");
+    const loyaltyCardCapture = document.getElementById("loyalty-card-capture");
+    const memberNameEl = document.getElementById("member-name");
+    const memberPhoneEl = document.getElementById("member-phone");
+    const memberClaimsEl = document.getElementById("member-claims");
+    const stampGridEl = document.getElementById("stamp-grid");
+    const stampProgressEl = document.getElementById("stamp-progress");
+    const stampRemainingEl = document.getElementById("stamp-remaining");
+
+    const saveCardBtn = document.getElementById("save-card-btn");
+    const shareWaBtn = document.getElementById("share-wa-btn");
+    const memberQrCanvas = document.getElementById("member-qr-canvas");
+    const memberQrImg = document.getElementById("member-qr-img");
+    const memberCardUrlEl = document.getElementById("member-card-url");
+
+    let currentPhone = "";
+    let currentMember = null;
+    let maxStamps = 10;
+    let unsubMember = null;
+    let unsubSettings = null;
+
+    function digitsOnly(raw) {
+      return Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
+    }
+
+    function normalizePhone(raw) {
+      const d = digitsOnly(raw);
+      if (!d) return "";
+      if (typeof waMod.normalizeWaPhone === "function") {
+        return waMod.normalizeWaPhone(d);
+      }
+      if (d.startsWith("62")) return d;
+      if (d.startsWith("0")) return "62" + d.slice(1);
+      return "62" + d;
+    }
+
+    function buildCardUrl(phoneId) {
+      const base = window.location.origin + window.location.pathname;
+      return base + "?phone=" + encodeURIComponent(phoneId);
+    }
+
+    function extractPhoneFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const direct = params.get("phone") || params.get("card") || params.get("member") || "";
+      if (direct) return digitsOnly(direct);
+
+      // Dukungan jika scanner membaca hash (#phone=...)
+      if (window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const hashPhone = hashParams.get("phone") || "";
+        if (hashPhone) return digitsOnly(hashPhone);
+      }
+
+      return "";
+    }
+
+    function renderStampGrid(stamps, target) {
+      stampGridEl.replaceChildren();
+      for (let i = 1; i <= target; i++) {
+        const active = i <= stamps;
+        const box = document.createElement("div");
+        box.className =
+          "h-12 rounded-xl border flex items-center justify-center text-sm font-bold transition " +
+          (active
+            ? "bg-[#5C4033] border-[#5C4033] text-[#FDFADF]"
+            : "bg-[#FAF7F0] border-[#E2DACB] text-[#9A8A7E]");
+        box.textContent = String(i);
+        stampGridEl.appendChild(box);
       }
     }
 
-    function renderCustomer() {
-      if (!currentCustomer) return;
-      const target = Number(settings.targetStamps || 10);
-      const stamps = Number(currentCustomer.stamps || 0);
-      const sisa = Math.max(0, target - stamps);
+    async function renderMemberQr(phoneId) {
+      if (!phoneId) return;
+      const cardUrl = buildCardUrl(phoneId);
+      memberCardUrlEl.textContent = cardUrl;
 
-      authCard.classList.add("hidden");
-      memberCard.classList.remove("hidden");
-      btnSwitchMember.classList.remove("hidden");
+      memberQrCanvas.classList.add("hidden");
+      memberQrImg.classList.add("hidden");
 
-      document.getElementById("display-name").textContent = currentCustomer.name || "Pelanggan";
-      document.getElementById("display-phone").textContent = currentCustomer.phone || currentCustomer.id;
-      document.getElementById("display-rewards").textContent = String(currentCustomer.totalRewards || 0);
-      document.getElementById("progress-text").textContent = `${stamps} / ${target} stempel`;
-      document.getElementById("reward-status").textContent =
-        sisa === 0 ? "Siap klaim kopi gratis!" : `Kurang ${sisa} lagi`;
-      document.getElementById("member-id-label").textContent = `ID: ${currentCustomer.id}`;
-
-      renderStamps(stamps, target);
-
-      const qrCanvas = document.getElementById("member-qr");
-      if (window.QRCode) {
-        window.QRCode.toCanvas(qrCanvas, currentCustomer.id, { width: 156, margin: 1 });
-      }
-    }
-
-    function attachCustomerListeners(phone) {
-      const norm = normalizePhone(phone);
-      if (!norm) return;
-      unsubCustomer();
-      unsubLogs();
-
-      localStorage.setItem(STORAGE_PHONE_KEY, norm);
-      unsubCustomer = subscribeCustomer(norm, (data) => {
-        if (!data) return;
-        currentCustomer = data;
-        renderCustomer();
-      });
-      unsubLogs = subscribeCustomerLogs(norm, (logs) => {
-        const list = document.getElementById("logs-list");
-        if (!logs.length) {
-          list.innerHTML = `<li class="py-2 text-[#8A7A70]">Belum ada riwayat transaksi.</li>`;
+      try {
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          await window.QRCode.toCanvas(memberQrCanvas, cardUrl, { width: 168 });
+          memberQrCanvas.classList.remove("hidden");
           return;
         }
-        list.innerHTML = logs
-          .map(
-            (l) => `<li class="py-2 flex items-center justify-between">
-              <span>${l.note || l.type}</span>
-              <span class="font-semibold text-[#5C4033]">${l.stampsAfter ?? 0}/${settings.targetStamps}</span>
-            </li>`
-          )
-          .join("");
+      } catch (err) {
+        console.warn("QRCode toCanvas gagal, pakai fallback:", err);
+      }
+
+      memberQrImg.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=" +
+        encodeURIComponent(cardUrl);
+      memberQrImg.classList.remove("hidden");
+    }
+
+    function renderCard() {
+      if (!currentMember) return;
+      const stamps = Number(currentMember.stamps || 0);
+      const claims = Number(currentMember.claims || 0);
+      const remaining = Math.max(0, maxStamps - stamps);
+
+      memberNameEl.textContent = currentMember.name || "Pelanggan";
+      memberPhoneEl.textContent = currentMember.phone || currentPhone;
+      memberClaimsEl.textContent = "Reward: " + String(claims) + "x";
+
+      renderStampGrid(stamps, maxStamps);
+      stampProgressEl.textContent = String(stamps) + " / " + String(maxStamps) + " stempel";
+      stampRemainingEl.textContent =
+        remaining > 0 ? "Kurang " + String(remaining) + " lagi" : "Siap klaim reward!";
+    }
+
+    async function subscribeMember(phoneId) {
+      await ensureAuth();
+
+      if (unsubSettings) unsubSettings();
+      if (unsubMember) unsubMember();
+
+      currentPhone = phoneId;
+      localStorage.setItem(STORAGE_PHONE_KEY, phoneId);
+
+      // Sinkronkan URL browser tanpa reload agar bisa di-bookmark/share
+      const targetUrl = buildCardUrl(phoneId);
+      if (window.location.href !== targetUrl) {
+        window.history.replaceState({}, "", "?phone=" + encodeURIComponent(phoneId));
+      }
+
+      lookupSection.classList.add("hidden");
+      cardSection.classList.remove("hidden");
+      changePhoneBtn.classList.remove("hidden");
+
+      unsubSettings = onSnapshot(doc(db, "settings", "loyalty"), (snap) => {
+        if (snap.exists()) {
+          const val = Number(snap.data().maxStamps || 10);
+          maxStamps = val > 0 ? val : 10;
+          renderCard();
+        }
+      });
+
+      const memberRef = doc(db, "customers", phoneId);
+      unsubMember = onSnapshot(memberRef, (snap) => {
+        if (snap.exists()) {
+          currentMember = { id: snap.id, ...snap.data() };
+          renderCard();
+          renderMemberQr(currentMember.phone || phoneId);
+        } else {
+          currentMember = { id: phoneId, phone: phoneId, name: "Pelanggan", stamps: 0, claims: 0 };
+          renderCard();
+          renderMemberQr(phoneId);
+        }
       });
     }
 
-    memberForm.addEventListener("submit", async (e) => {
+    lookupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      authError.classList.add("hidden");
-      const phone = document.getElementById("member-phone").value;
-      const name = document.getElementById("member-name").value;
-      try {
-        const cust = await registerOrOpenCustomer({ name, phone });
-        currentCustomer = cust;
-        renderCustomer();
-        attachCustomerListeners(cust.id);
-      } catch (err) {
-        authError.textContent = err.message || "Gagal membuka kartu.";
-        authError.classList.remove("hidden");
-      }
-    });
+      const rawPhone = digitsOnly(phoneInput.value.trim());
+      const nameVal = nameInput.value.trim();
+      if (!rawPhone) return;
 
-    btnSwitchMember.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_PHONE_KEY);
-      memberCard.classList.add("hidden");
-      authCard.classList.remove("hidden");
-      btnSwitchMember.classList.add("hidden");
-    });
-
-    document.getElementById("btn-download-card").addEventListener("click", async () => {
-      if (!currentCustomer) return;
-      const blob = await renderStampCardBlob({
-        name: currentCustomer.name,
-        phone: currentCustomer.phone,
-        stamps: currentCustomer.stamps || 0,
-        target: Number(settings.targetStamps || 10),
-        totalRewards: currentCustomer.totalRewards || 0
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kartu-${currentCustomer.id}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-
-    document.getElementById("btn-share-self").addEventListener("click", async () => {
-      if (!currentCustomer) return;
-      const target = Number(settings.targetStamps || 10);
-      const blob = await renderStampCardBlob({
-        name: currentCustomer.name,
-        phone: currentCustomer.phone,
-        stamps: currentCustomer.stamps || 0,
-        target,
-        totalRewards: currentCustomer.totalRewards || 0
-      });
-      const msg = buildProgressMessage({
-        name: currentCustomer.name,
-        stamps: currentCustomer.stamps || 0,
-        target,
-        cardUrl: window.location.href
-      });
-      await shareCardToWhatsApp({
-        phone: currentCustomer.phone,
-        message: msg,
-        blob,
-        fileName: `kartu-${currentCustomer.id}.png`
-      });
-    });
-
-    (async function init() {
+      lookupStatus.textContent = "Memeriksa data member...";
       await ensureAuth();
-      subscribeSettings((cfg) => {
-        settings = cfg;
-        document.getElementById("brand-tagline").textContent = cfg.brandTagline;
-        if (currentCustomer) renderCustomer();
-      });
 
-      const params = new URLSearchParams(window.location.search);
-      const initialPhone = normalizePhone(params.get("phone") || localStorage.getItem(STORAGE_PHONE_KEY) || "");
-      if (initialPhone) {
-        document.getElementById("member-phone").value = initialPhone;
-        attachCustomerListeners(initialPhone);
+      const memberRef = doc(db, "customers", rawPhone);
+      const snap = await getDoc(memberRef);
+
+      if (!snap.exists()) {
+        await setDoc(
+          memberRef,
+          {
+            phone: rawPhone,
+            phoneNormalized: normalizePhone(rawPhone),
+            name: nameVal || "Pelanggan",
+            stamps: 0,
+            claims: 0,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        await addDoc(collection(db, "customers", rawPhone, "logs"), {
+          type: "REGISTER",
+          note: "Daftar mandiri via portal",
+          createdAt: serverTimestamp()
+        });
       }
-    })();
+
+      lookupStatus.textContent = "";
+      await subscribeMember(rawPhone);
+    });
+
+    changePhoneBtn.addEventListener("click", () => {
+      if (unsubMember) unsubMember();
+      if (unsubSettings) unsubSettings();
+      localStorage.removeItem(STORAGE_PHONE_KEY);
+      window.history.replaceState({}, "", window.location.pathname);
+      cardSection.classList.add("hidden");
+      changePhoneBtn.classList.add("hidden");
+      lookupSection.classList.remove("hidden");
+      phoneInput.value = currentPhone;
+    });
+
+    saveCardBtn.addEventListener("click", async () => {
+      if (!currentMember || typeof window.html2canvas !== "function") return;
+      const canvas = await window.html2canvas(loyaltyCardCapture, {
+        backgroundColor: "#FFFFFF",
+        scale: 2
+      });
+      const link = document.createElement("a");
+      link.download = "loyalty-tikum-" + (currentMember.phone || currentPhone) + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    shareWaBtn.addEventListener("click", () => {
+      if (!currentMember) return;
+      const phoneId = currentMember.phone || currentPhone;
+      const cardUrl = buildCardUrl(phoneId);
+
+      if (typeof waMod.openCustomerWhatsApp === "function") {
+        const res = waMod.openCustomerWhatsApp({ ...currentMember, maxStamps }, cardUrl);
+        if (res && res.ok) return;
+      }
+
+      const waNum = normalizePhone(phoneId);
+      const stamps = Number(currentMember.stamps || 0);
+      const claims = Number(currentMember.claims || 0);
+      const msg =
+        "Halo " +
+        (currentMember.name || "Pelanggan") +
+        ", stempel Titik Kumpul Coffee Anda saat ini " +
+        String(stamps) +
+        "/" +
+        String(maxStamps) +
+        " (Reward: " +
+        String(claims) +
+        "x). Buka kartu: " +
+        cardUrl;
+      const url = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg);
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) window.location.href = url;
+    });
+
+    // Prioritas 1: URL hasil scan QR (?phone=..., ?card=..., ?member=..., atau #phone=...)
+    const paramPhone = extractPhoneFromUrl();
+    const savedPhone = digitsOnly(localStorage.getItem(STORAGE_PHONE_KEY) || "");
+    const initialPhone = paramPhone || savedPhone;
+
+    if (initialPhone) {
+      subscribeMember(initialPhone).catch((err) => {
+        console.error(err);
+        lookupSection.classList.remove("hidden");
+        lookupStatus.textContent = "Gagal memuat kartu member.";
+      });
+    }
   </script>
 </body>
 </html>
