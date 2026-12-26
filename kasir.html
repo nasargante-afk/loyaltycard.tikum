@@ -260,16 +260,8 @@
       localStorage.removeItem(SESSION_KEY);
     }
 
-    function sanitizePhoneId(raw) {
-      return String(raw || "").replace(/\D/g, "");
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+    function digitsOnly(raw) {
+      return Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
     }
 
     function renderStats() {
@@ -314,9 +306,13 @@
 
         const tdInfo = document.createElement("td");
         tdInfo.className = "px-4 py-3";
-        tdInfo.innerHTML =
-          `<div class="font-semibold text-[#2B1E18]">${escapeHtml(m.name || "Pelanggan")}</div>` +
-          `<div class="text-xs text-[#6B5B50]">${escapeHtml(m.phone || m.id)}</div>`;
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "font-semibold text-[#2B1E18]";
+        nameDiv.textContent = m.name || "Pelanggan";
+        const phoneDiv = document.createElement("div");
+        phoneDiv.className = "text-xs text-[#6B5B50]";
+        phoneDiv.textContent = m.phone || m.id;
+        tdInfo.append(nameDiv, phoneDiv);
 
         const tdStamps = document.createElement("td");
         tdStamps.className = "px-4 py-3";
@@ -324,12 +320,12 @@
         badge.className =
           "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold " +
           (canClaim ? "bg-emerald-100 text-emerald-800" : "bg-[#EFE7DA] text-[#4A3B32]");
-        badge.textContent = `${stamps} / ${maxStamps}`;
+        badge.textContent = String(stamps) + " / " + String(maxStamps);
         tdStamps.appendChild(badge);
 
         const tdClaims = document.createElement("td");
         tdClaims.className = "px-4 py-3 font-medium";
-        tdClaims.textContent = `${claims}x`;
+        tdClaims.textContent = String(claims) + "x";
 
         const tdActions = document.createElement("td");
         tdActions.className = "px-4 py-3";
@@ -447,12 +443,12 @@
       maxStamps = nextMax;
       renderStats();
       renderMembers();
-      showToast(`Target stempel disimpan: ${nextMax}`);
+      showToast("Target stempel disimpan: " + String(nextMax));
     });
 
     addMemberForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const phoneId = sanitizePhoneId(newPhoneInput.value.trim());
+      const phoneId = digitsOnly(newPhoneInput.value.trim());
       const name = newNameInput.value.trim();
       if (!phoneId || !name) return;
 
@@ -469,11 +465,11 @@
         },
         { merge: true }
       );
-      await writeLog(phoneId, "REGISTER", `Member terdaftar: ${name}`);
+      await writeLog(phoneId, "REGISTER", "Member terdaftar: " + name);
 
       newPhoneInput.value = "";
       newNameInput.value = "";
-      showToast(`Member ${name} tersimpan.`);
+      showToast("Member " + name + " tersimpan.");
     });
 
     searchInput.addEventListener("input", renderMembers);
@@ -492,9 +488,10 @@
       const ref = doc(db, "customers", id);
 
       if (action === "wa") {
+        const phoneParam = encodeURIComponent(member.phone || id);
         const res = openCustomerWhatsApp(
           { ...member, maxStamps },
-          `${CARD_PORTAL_URL}?phone=${encodeURIComponent(member.phone || id)}`
+          CARD_PORTAL_URL + "?phone=" + phoneParam
         );
         if (!res.ok) showToast(res.reason || "Nomor WA tidak valid.");
         return;
@@ -514,17 +511,17 @@
       if (action === "plus") {
         await updateDoc(ref, { stamps: increment(1), updatedAt: serverTimestamp() });
         await writeLog(id, "STAMP_ADD", "+1 stempel oleh kasir");
-        showToast(`+1 stempel untuk ${member.name || id}`);
+        showToast("+1 stempel untuk " + (member.name || id));
       } else if (action === "minus") {
         const nextStamps = Math.max(0, Number(member.stamps || 0) - 1);
         await updateDoc(ref, { stamps: nextStamps, updatedAt: serverTimestamp() });
         await writeLog(id, "STAMP_SUB", "-1 stempel oleh kasir");
-        showToast(`-1 stempel untuk ${member.name || id}`);
+        showToast("-1 stempel untuk " + (member.name || id));
       } else if (action === "claim") {
         if (Number(member.stamps || 0) < maxStamps) return;
         await updateDoc(ref, { stamps: 0, claims: increment(1), updatedAt: serverTimestamp() });
-        await writeLog(id, "CLAIM", `Klaim reward (${maxStamps} stempel)`);
-        showToast(`Reward diklaim untuk ${member.name || id}`);
+        await writeLog(id, "CLAIM", "Klaim reward (" + String(maxStamps) + " stempel)");
+        showToast("Reward diklaim untuk " + (member.name || id));
       }
     });
 
