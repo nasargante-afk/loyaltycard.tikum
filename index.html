@@ -8,26 +8,84 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #outlet-qr-poster {
+        box-shadow: none !important;
+        border: 2px solid #3D2B22 !important;
+        margin: 0 auto !important;
+        max-width: 420px !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-[#FDFADF] text-[#2B1E18]">
   <main class="max-w-xl mx-auto px-4 py-6 space-y-5">
     <!-- Header Brand -->
-    <header class="bg-[#3D2B22] text-[#F5F2EB] rounded-2xl px-5 py-4 shadow flex items-center justify-between gap-3">
+    <header class="no-print bg-[#3D2B22] text-[#F5F2EB] rounded-2xl px-5 py-4 shadow flex items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold tracking-tight">Titik Kumpul Coffee</h1>
         <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Digital Loyalty</p>
       </div>
-      <button
-        id="change-phone-btn"
-        type="button"
-        class="hidden px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-semibold transition"
-      >
-        Ganti Nomor
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="toggle-outlet-qr-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-[#2B1E18] text-xs font-semibold transition"
+        >
+          QR Outlet
+        </button>
+        <button
+          id="change-phone-btn"
+          type="button"
+          class="hidden px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-semibold transition"
+        >
+          Ganti Nomor
+        </button>
+      </div>
     </header>
 
+    <!-- Poster QR Daftar Mandiri untuk Ditempel di Outlet -->
+    <section id="outlet-qr-poster" class="bg-white rounded-2xl p-6 border border-[#E2DACB] shadow-sm text-center space-y-4">
+      <div class="space-y-1">
+        <p class="text-[11px] font-bold tracking-widest uppercase text-[#5C4033]">Daftar & Cek Stempel Mandiri</p>
+        <h2 class="text-xl font-bold text-[#2B1E18]">Titik Kumpul Coffee</h2>
+        <p class="text-xs text-[#6B5B50]">Scan QR ini dengan kamera HP untuk daftar member atau cek kartu stempel Anda.</p>
+      </div>
+
+      <div class="flex flex-col items-center justify-center min-h-[210px]">
+        <canvas id="outlet-qr-canvas" class="hidden"></canvas>
+        <img id="outlet-qr-img" alt="QR Daftar Outlet" class="hidden w-52 h-52 rounded-xl border border-[#E2DACB]" />
+      </div>
+
+      <p id="outlet-qr-url" class="text-[11px] text-[#7A6B60] break-all"></p>
+
+      <div class="no-print flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button
+          id="print-outlet-qr-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-xs font-semibold transition"
+        >
+          Print QR Outlet
+        </button>
+        <button
+          id="download-outlet-qr-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl border border-[#5C4033] text-[#3D2B22] hover:bg-[#FAF7F0] text-xs font-semibold transition"
+        >
+          Simpan Poster PNG
+        </button>
+      </div>
+    </section>
+
     <!-- Form Cek / Daftar Nomor HP -->
-    <section id="lookup-section" class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-4">
+    <section id="lookup-section" class="no-print bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-4">
       <div>
         <h2 class="text-base font-bold">Cek atau Daftar Kartu Stempel</h2>
         <p class="text-xs text-[#6B5B50] mt-1">Masukkan nomor WhatsApp Anda untuk membuka kartu stempel digital.</p>
@@ -63,7 +121,7 @@
     </section>
 
     <!-- Kartu Member Aktif -->
-    <section id="card-section" class="hidden space-y-4">
+    <section id="card-section" class="no-print hidden space-y-4">
       <div id="loyalty-card-capture" class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-5">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -131,7 +189,16 @@
 
     const STORAGE_PHONE_KEY = "tikum_member_phone_v1";
 
+    const toggleOutletQrBtn = document.getElementById("toggle-outlet-qr-btn");
     const changePhoneBtn = document.getElementById("change-phone-btn");
+
+    const outletQrPoster = document.getElementById("outlet-qr-poster");
+    const outletQrCanvas = document.getElementById("outlet-qr-canvas");
+    const outletQrImg = document.getElementById("outlet-qr-img");
+    const outletQrUrlEl = document.getElementById("outlet-qr-url");
+    const printOutletQrBtn = document.getElementById("print-outlet-qr-btn");
+    const downloadOutletQrBtn = document.getElementById("download-outlet-qr-btn");
+
     const lookupSection = document.getElementById("lookup-section");
     const lookupForm = document.getElementById("lookup-form");
     const phoneInput = document.getElementById("phone-input");
@@ -174,9 +241,12 @@
       return "62" + d;
     }
 
+    function getPortalBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
     function buildCardUrl(phoneId) {
-      const base = window.location.origin + window.location.pathname;
-      return base + "?phone=" + encodeURIComponent(phoneId);
+      return getPortalBaseUrl() + "?phone=" + encodeURIComponent(phoneId);
     }
 
     function extractPhoneFromUrl() {
@@ -184,7 +254,6 @@
       const direct = params.get("phone") || params.get("card") || params.get("member") || "";
       if (direct) return digitsOnly(direct);
 
-      // Dukungan jika scanner membaca hash (#phone=...)
       if (window.location.hash) {
         const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const hashPhone = hashParams.get("phone") || "";
@@ -192,6 +261,29 @@
       }
 
       return "";
+    }
+
+    async function renderOutletQr() {
+      const portalUrl = getPortalBaseUrl();
+      outletQrUrlEl.textContent = portalUrl;
+
+      outletQrCanvas.classList.add("hidden");
+      outletQrImg.classList.add("hidden");
+
+      try {
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          await window.QRCode.toCanvas(outletQrCanvas, portalUrl, { width: 210 });
+          outletQrCanvas.classList.remove("hidden");
+          return;
+        }
+      } catch (err) {
+        console.warn("QRCode outlet gagal, pakai fallback:", err);
+      }
+
+      outletQrImg.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+        encodeURIComponent(portalUrl);
+      outletQrImg.classList.remove("hidden");
     }
 
     function renderStampGrid(stamps, target) {
@@ -258,12 +350,12 @@
       currentPhone = phoneId;
       localStorage.setItem(STORAGE_PHONE_KEY, phoneId);
 
-      // Sinkronkan URL browser tanpa reload agar bisa di-bookmark/share
       const targetUrl = buildCardUrl(phoneId);
       if (window.location.href !== targetUrl) {
         window.history.replaceState({}, "", "?phone=" + encodeURIComponent(phoneId));
       }
 
+      outletQrPoster.classList.add("hidden");
       lookupSection.classList.add("hidden");
       cardSection.classList.remove("hidden");
       changePhoneBtn.classList.remove("hidden");
@@ -289,6 +381,31 @@
         }
       });
     }
+
+    toggleOutletQrBtn.addEventListener("click", async () => {
+      outletQrPoster.classList.toggle("hidden");
+      if (!outletQrPoster.classList.contains("hidden")) {
+        await renderOutletQr();
+      }
+    });
+
+    printOutletQrBtn.addEventListener("click", async () => {
+      await renderOutletQr();
+      window.print();
+    });
+
+    downloadOutletQrBtn.addEventListener("click", async () => {
+      await renderOutletQr();
+      if (typeof window.html2canvas !== "function") return;
+      const canvas = await window.html2canvas(outletQrPoster, {
+        backgroundColor: "#FFFFFF",
+        scale: 2
+      });
+      const link = document.createElement("a");
+      link.download = "qr-daftar-outlet-tikum.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
 
     lookupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -335,7 +452,9 @@
       cardSection.classList.add("hidden");
       changePhoneBtn.classList.add("hidden");
       lookupSection.classList.remove("hidden");
+      outletQrPoster.classList.remove("hidden");
       phoneInput.value = currentPhone;
+      renderOutletQr();
     });
 
     saveCardBtn.addEventListener("click", async () => {
@@ -379,7 +498,8 @@
       if (!win) window.location.href = url;
     });
 
-    // Prioritas 1: URL hasil scan QR (?phone=..., ?card=..., ?member=..., atau #phone=...)
+    renderOutletQr();
+
     const paramPhone = extractPhoneFromUrl();
     const savedPhone = digitsOnly(localStorage.getItem(STORAGE_PHONE_KEY) || "");
     const initialPhone = paramPhone || savedPhone;
@@ -387,6 +507,7 @@
     if (initialPhone) {
       subscribeMember(initialPhone).catch((err) => {
         console.error(err);
+        outletQrPoster.classList.remove("hidden");
         lookupSection.classList.remove("hidden");
         lookupStatus.textContent = "Gagal memuat kartu member.";
       });
