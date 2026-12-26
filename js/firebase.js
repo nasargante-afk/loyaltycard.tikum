@@ -1,44 +1,23 @@
-const SESSION_KEY = "tikum_cashier_session_v1";
-const TTL_24H_MS = 24 * 60 * 60 * 1000;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-export function saveCashierSession(pinVersion = "default") {
-  const now = Date.now();
-  const payload = {
-    unlockedAt: now,
-    expiresAt: now + TTL_24H_MS,
-    pinVersion: String(pinVersion || "default")
-  };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-}
+const MANUAL_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCUlMIoz4unUhhuulWOhad3BKKmJEf5nJ4",
+  authDomain: "stemp-tikum.firebaseapp.com",
+  projectId: "stemp-tikum",
+  storageBucket: "stemp-tikum.firebasestorage.app",
+  messagingSenderId: "340519727087",
+  appId: "1:340519727087:web:fcbc0dccb0dbf1acd8d01a",
+  measurementId: "G-7WQDB0CKX5"
+};
 
-export function isCashierSessionValid(currentPinVersion = "default") {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return false;
-    const session = JSON.parse(raw);
-    if (!session?.expiresAt) return false;
-    if (Date.now() >= session.expiresAt) {
-      clearCashierSession();
-      return false;
-    }
-    return session.pinVersion === String(currentPinVersion || "default");
-  } catch {
-    return false;
-  }
-}
+export const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
 
-export function getSessionRemainingHours() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return 0;
-    const session = JSON.parse(raw);
-    const diff = (session?.expiresAt || 0) - Date.now();
-    return diff > 0 ? Math.ceil(diff / (60 * 60 * 1000)) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function clearCashierSession() {
-  localStorage.removeItem(SESSION_KEY);
+export async function ensureAuth() {
+  if (auth.currentUser) return auth.currentUser;
+  const cred = await signInAnonymously(auth);
+  return cred.user;
 }
