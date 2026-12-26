@@ -48,7 +48,7 @@
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Dashboard Kasir — Titik Kumpul Coffee</h1>
-          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Stempel, absen & gaji, serta laporan harian</p>
+          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • POS, stempel, absen & gaji, serta laporan harian</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -101,6 +101,13 @@
             class="kasir-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22] hover:bg-[#EAE2D3] transition"
           >
             Laporan Harian
+          </button>
+          <button
+            type="button"
+            data-tab="pos"
+            class="kasir-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22] hover:bg-[#EAE2D3] transition"
+          >
+            Kasir / POS
           </button>
         </div>
         <span id="status-toast" class="px-2 text-xs text-[#5C4033] font-medium"></span>
@@ -469,6 +476,101 @@
           </div>
         </section>
       </div>
+
+      <!-- TAB 4: KASIR / POS -->
+      <div id="tab-pos" class="kasir-tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <section class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-[#2B1E18]">Menu Cepat & Input Manual</h2>
+              <span class="text-xs text-[#6B5B50]">Klik item untuk masuk keranjang</span>
+            </div>
+            <div id="pos-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <form id="pos-manual-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#EFEAE0]">
+              <input id="pos-item-name" type="text" required placeholder="Nama item manual" class="sm:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <input id="pos-item-price" type="number" min="0" step="500" required placeholder="Harga (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold px-3 py-2">+ Item</button>
+            </form>
+          </section>
+
+          <section class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-[#2B1E18]">Keranjang</h2>
+              <button id="pos-clear-cart" type="button" class="text-xs text-red-700 hover:underline">Kosongkan</button>
+            </div>
+            <div id="pos-cart-list" class="divide-y divide-[#EFEAE0] max-h-56 overflow-y-auto text-sm"></div>
+            <div class="space-y-2 pt-2 border-t border-[#EFEAE0] text-sm">
+              <div class="flex justify-between"><span class="text-[#6B5B50]">Subtotal</span><strong id="pos-subtotal">Rp0</strong></div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="pos-discount" class="text-[#6B5B50]">Diskon (Rp)</label>
+                <input id="pos-discount" type="number" min="0" step="500" value="0" class="w-28 rounded-lg border border-[#D4CBB8] px-2.5 py-1 text-right text-sm" />
+              </div>
+              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total Bayar</span><span id="pos-total">Rp0</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="pos-payment-method" class="block text-xs text-[#6B5B50] mb-1">Metode Bayar</label>
+                <select id="pos-payment-method" class="w-full rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-sm bg-white">
+                  <option value="cash">Tunai</option>
+                  <option value="qris">QRIS</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label for="pos-cash-received" class="block text-xs text-[#6B5B50] mb-1">Uang Diterima</label>
+                <input id="pos-cash-received" type="number" min="0" step="500" value="0" class="w-full rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-between text-sm bg-[#FAF7F0] px-3 py-2 rounded-xl border border-[#E2DACB]">
+              <span>Kembalian</span><strong id="pos-change">Rp0</strong>
+            </div>
+            <div class="space-y-2 pt-1 border-t border-[#EFEAE0]">
+              <label for="pos-member-phone" class="block text-xs text-[#6B5B50]">No. HP Member (opsional untuk +1 stempel)</label>
+              <input id="pos-member-phone" type="tel" placeholder="cth: 082347034144" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <label class="flex items-center gap-2 text-xs text-[#4A3B32]">
+                <input id="pos-auto-stamp" type="checkbox" checked class="rounded" />
+                <span>Otomatis +1 stempel jika total ≥ Rp15.000</span>
+              </label>
+            </div>
+            <button id="pos-checkout-btn" type="button" class="w-full rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold py-2.5">
+              Selesaikan Transaksi & Struk
+            </button>
+          </section>
+        </div>
+
+        <section class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold">Transaksi POS</h2>
+              <input id="pos-date-filter" type="date" class="rounded-lg border border-[#D4CBB8] px-2.5 py-1 text-xs" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="pos-closing-name" type="text" placeholder="Nama pembuat laporan" class="rounded-lg border border-[#D4CBB8] px-2.5 py-1.5 text-xs" />
+              <button id="pos-send-report-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#3D2B22] hover:bg-black text-white text-xs font-semibold">
+                Tutup Kasir / Kirim ke Laporan Harian
+              </button>
+            </div>
+          </div>
+          <div id="pos-summary-bar" class="px-4 py-2.5 bg-[#FAF7F0] border-b border-[#EFEAE0] flex flex-wrap gap-4 text-xs"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Waktu</th>
+                  <th class="px-4 py-3">Item</th>
+                  <th class="px-4 py-3">Metode</th>
+                  <th class="px-4 py-3">Member</th>
+                  <th class="px-4 py-3 text-right">Total</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pos-tbody" class="divide-y divide-[#EFEAE0]">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada transaksi di tanggal ini.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -489,6 +591,32 @@
       >
         Tutup
       </button>
+    </div>
+  </div>
+
+  <div id="receipt-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-xl">
+      <div id="receipt-printable" class="font-mono text-xs space-y-2 border border-dashed border-[#C7B9A5] p-4 rounded-xl bg-[#FFFEF9]">
+        <div class="text-center border-b border-dashed border-[#C7B9A5] pb-2">
+          <p class="font-bold text-sm">KOPI TITIK KUMPUL</p>
+          <p>@tikum.pangkep</p>
+          <p id="rc-meta" class="text-[11px] text-[#6B5B50]"></p>
+        </div>
+        <div id="rc-items" class="space-y-1"></div>
+        <div class="border-t border-dashed border-[#C7B9A5] pt-2 space-y-1">
+          <div class="flex justify-between"><span>Subtotal</span><span id="rc-subtotal"></span></div>
+          <div class="flex justify-between"><span>Diskon</span><span id="rc-discount"></span></div>
+          <div class="flex justify-between font-bold text-sm"><span>TOTAL</span><span id="rc-total"></span></div>
+          <div class="flex justify-between"><span>Bayar</span><span id="rc-paid"></span></div>
+          <div class="flex justify-between"><span>Kembali</span><span id="rc-change"></span></div>
+        </div>
+        <p id="rc-stamp-note" class="text-center text-[11px] pt-1 text-emerald-700 font-semibold"></p>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="rc-wa-btn" type="button" class="rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold py-2">Kirim WA</button>
+        <button id="rc-print-btn" type="button" class="rounded-xl bg-[#5C4033] text-white text-xs font-semibold py-2">Cetak / PDF</button>
+        <button id="rc-close-btn" type="button" class="rounded-xl bg-[#EFE7DA] text-[#2B1E18] text-xs font-semibold py-2">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -518,6 +646,16 @@
 
     const SHIFT_RATES = { pagi: 30000, sore: 30000, long: 60000 };
     const SHIFT_LABELS = { pagi: "Shift Pagi", sore: "Shift Sore", long: "Long Shift" };
+
+    const POS_MENU = [
+      { name: "Kopi Susu Tikum", price: 15000 },
+      { name: "Americano", price: 12000 },
+      { name: "Aren Latte", price: 18000 },
+      { name: "Manual Brew", price: 20000 },
+      { name: "Matcha Latte", price: 20000 },
+      { name: "Snack / Roti", price: 10000 }
+    ];
+    const MIN_STAMP_AMOUNT = 15000;
 
     const installKasirBtn = document.getElementById("install-kasir-btn");
     let deferredInstallPrompt = null;
@@ -603,14 +741,45 @@
     const reportsTbody = document.getElementById("reports-tbody");
     const exportReportsBtn = document.getElementById("export-reports-btn");
 
+    // Elemen POS & Struk
+    const posMenuGrid = document.getElementById("pos-menu-grid");
+    const posManualForm = document.getElementById("pos-manual-form");
+    const posItemName = document.getElementById("pos-item-name");
+    const posItemPrice = document.getElementById("pos-item-price");
+    const posCartList = document.getElementById("pos-cart-list");
+    const posClearCart = document.getElementById("pos-clear-cart");
+    const posDiscount = document.getElementById("pos-discount");
+    const posSubtotalEl = document.getElementById("pos-subtotal");
+    const posTotalEl = document.getElementById("pos-total");
+    const posPaymentMethod = document.getElementById("pos-payment-method");
+    const posCashReceived = document.getElementById("pos-cash-received");
+    const posChangeEl = document.getElementById("pos-change");
+    const posMemberPhone = document.getElementById("pos-member-phone");
+    const posAutoStamp = document.getElementById("pos-auto-stamp");
+    const posCheckoutBtn = document.getElementById("pos-checkout-btn");
+    const posDateFilter = document.getElementById("pos-date-filter");
+    const posClosingName = document.getElementById("pos-closing-name");
+    const posSendReportBtn = document.getElementById("pos-send-report-btn");
+    const posSummaryBar = document.getElementById("pos-summary-bar");
+    const posTbody = document.getElementById("pos-tbody");
+
+    const receiptModal = document.getElementById("receipt-modal");
+    const rcWaBtn = document.getElementById("rc-wa-btn");
+    const rcPrintBtn = document.getElementById("rc-print-btn");
+    const rcCloseBtn = document.getElementById("rc-close-btn");
+
     let members = [];
     let maxStamps = 10;
     let unsubMembers = null;
     let unsubSettings = null;
     let unsubAttendance = null;
     let unsubReports = null;
+    let unsubPos = null;
     let attendanceRows = [];
     let reportRows = [];
+    let posRows = [];
+    let cart = [];
+    let lastReceipt = null;
     let activeTab = "stamp";
     let toastTimer = null;
 
@@ -648,6 +817,19 @@
 
     function digitsOnly(raw) {
       return Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
+    }
+
+    function findRegisteredMember(rawPhone) {
+      const clean = digitsOnly(rawPhone);
+      const norm = normalizeWaPhone(clean);
+      if (!clean && !norm) return null;
+      return (
+        members.find((m) => {
+          const mDigits = digitsOnly(m.phone || m.id);
+          const mNorm = normalizeWaPhone(mDigits);
+          return (clean && mDigits === clean) || (norm && mNorm === norm);
+        }) || null
+      );
     }
 
     function renderStats() {
@@ -922,6 +1104,163 @@
       }
     }
 
+    function subscribePos(dateStr) {
+      if (unsubPos) unsubPos();
+      const q = query(
+        collection(db, "pos_transactions"),
+        where("txDate", "==", dateStr),
+        orderBy("createdAt", "desc")
+      );
+      unsubPos = onSnapshot(
+        q,
+        (snap) => {
+          posRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderPosTable();
+        },
+        (err) => {
+          console.error(err);
+          showToast("Gagal memuat POS (cek index/rules).");
+        }
+      );
+    }
+
+    function renderPosTable() {
+      let pcs = 0;
+      let cash = 0;
+      let nonCash = 0;
+      for (const r of posRows) {
+        pcs += Number(r.totalQty || 0);
+        if (r.paymentMethod === "cash") cash += Number(r.total || 0);
+        else nonCash += Number(r.total || 0);
+      }
+      posSummaryBar.innerHTML = `
+        <span>Transaksi: <strong>${posRows.length}</strong></span>
+        <span>Total Pcs: <strong>${pcs}</strong></span>
+        <span>Tunai: <strong>${fmtRp(cash)}</strong></span>
+        <span>Non-Tunai: <strong>${fmtRp(nonCash)}</strong></span>
+      `;
+      posTbody.innerHTML =
+        posRows
+          .map((r) => {
+            const timeStr = r.createdAt?.toDate
+              ? r.createdAt.toDate().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+              : "-";
+            const itemSummary = (r.items || []).map((c) => `${c.qty}x ${c.name}`).join(", ");
+            return `
+              <tr>
+                <td class="px-4 py-3 text-xs">${timeStr}</td>
+                <td class="px-4 py-3 text-xs">${itemSummary || "-"}</td>
+                <td class="px-4 py-3 text-xs uppercase">${r.paymentMethod || "-"}</td>
+                <td class="px-4 py-3 text-xs">${r.memberPhone || "-"}</td>
+                <td class="px-4 py-3 text-right font-bold">${fmtRp(r.total)}</td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" data-del-pos="${r.id}" class="px-2 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
+                </td>
+              </tr>`;
+          })
+          .join("") || `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada transaksi di tanggal ini.</td></tr>`;
+    }
+
+    function renderPosMenu() {
+      posMenuGrid.innerHTML = POS_MENU.map(
+        (item, idx) => `
+          <button type="button" data-menu-idx="${idx}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
+            <div class="text-xs font-bold text-[#2B1E18]">${item.name}</div>
+            <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(item.price)}</div>
+          </button>`
+      ).join("");
+    }
+
+    function calcTotals() {
+      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      const discount = Math.min(subtotal, Math.max(0, Number(posDiscount.value || 0)));
+      const total = Math.max(0, subtotal - discount);
+      const paid = posPaymentMethod.value === "cash" ? Math.max(0, Number(posCashReceived.value || 0)) : total;
+      const change = posPaymentMethod.value === "cash" ? Math.max(0, paid - total) : 0;
+      return { subtotal, totalQty, discount, total, paid, change };
+    }
+
+    function renderCart() {
+      posCartList.innerHTML = cart.length
+        ? cart
+            .map(
+              (c, i) => `
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-xs">${c.name}</div>
+                    <div class="text-[11px] text-[#6B5B50]">${fmtRp(c.price)} x ${c.qty}</div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-cart-dec="${i}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold">-</button>
+                    <button type="button" data-cart-inc="${i}" class="px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold">+</button>
+                  </div>
+                </div>`
+            )
+            .join("")
+        : `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang masih kosong.</p>`;
+      const t = calcTotals();
+      posSubtotalEl.textContent = fmtRp(t.subtotal);
+      posTotalEl.textContent = fmtRp(t.total);
+      posChangeEl.textContent = fmtRp(t.change);
+    }
+
+    function buildReceiptWaText(trx, member) {
+      const lines = [
+        "*STRUK — KOPI TITIK KUMPUL*",
+        "@tikum.pangkep",
+        `Tanggal: ${trx.txDate}`,
+        `Metode: ${trx.methodLabel}`,
+        "------------------------",
+        ...(trx.items || []).map((c) => `${c.qty}x ${c.name} — ${fmtRp(c.qty * c.price)}`),
+        "------------------------",
+        `Subtotal: ${fmtRp(trx.subtotal)}`,
+        `Diskon: ${fmtRp(trx.discount)}`,
+        `*Total: ${fmtRp(trx.total)}*`,
+        `Bayar: ${fmtRp(trx.paid)} | Kembali: ${fmtRp(trx.change)}`
+      ];
+      if (member) {
+        lines.push(`Member: ${member.name || member.phone}`);
+        lines.push(`Stempel saat ini: ${Number(member.stamps || 0)} / ${maxStamps}`);
+      }
+      lines.push(`Cek kartu: ${CARD_PORTAL_URL}?phone=${encodeURIComponent(member?.phone || trx.memberPhone || "")}`);
+      return lines.join("\n");
+    }
+
+    function sendReceiptWhatsApp(trx) {
+      const member = findRegisteredMember(trx.memberPhone);
+      if (!member) {
+        showToast("Bukan member terdaftar — struk WA tidak dikirim.");
+        return;
+      }
+      const waPhone = normalizeWaPhone(member.phone || member.id);
+      if (!waPhone) return showToast("Nomor WA member tidak valid.");
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(buildReceiptWaText(trx, member))}`, "_blank", "noopener");
+    }
+
+    function openReceiptModal(trx) {
+      lastReceipt = trx;
+      document.getElementById("rc-meta").textContent = `${trx.txDate} • ${trx.methodLabel}`;
+      document.getElementById("rc-items").innerHTML = trx.items
+        .map((c) => `<div class="flex justify-between"><span>${c.qty}x ${c.name}</span><span>${fmtRp(c.qty * c.price)}</span></div>`)
+        .join("");
+      document.getElementById("rc-subtotal").textContent = fmtRp(trx.subtotal);
+      document.getElementById("rc-discount").textContent = fmtRp(trx.discount);
+      document.getElementById("rc-total").textContent = fmtRp(trx.total);
+      document.getElementById("rc-paid").textContent = fmtRp(trx.paid);
+      document.getElementById("rc-change").textContent = fmtRp(trx.change);
+      document.getElementById("rc-stamp-note").textContent = trx.stampNote || "";
+
+      const isMember = Boolean(findRegisteredMember(trx.memberPhone));
+      rcWaBtn.disabled = !isMember;
+      rcWaBtn.className =
+        "rounded-xl text-white text-xs font-semibold py-2 " +
+        (isMember ? "bg-[#16A34A] hover:bg-[#15803D]" : "bg-gray-300 cursor-not-allowed");
+
+      receiptModal.classList.remove("hidden");
+      receiptModal.classList.add("flex");
+    }
+
     function setActiveTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll(".kasir-tab-btn").forEach((btn) => {
@@ -935,6 +1274,7 @@
       });
       if (tabName === "attendance") subscribeAttendance(attMonthFilter.value || currentMonthStr());
       if (tabName === "report") subscribeReports(repMonthFilter.value || currentMonthStr());
+      if (tabName === "pos") subscribePos(posDateFilter.value || todayStr());
     }
 
     function downloadCSV(filename, rows) {
@@ -976,6 +1316,7 @@
 
       if (activeTab === "attendance") subscribeAttendance(attMonthFilter.value || currentMonthStr());
       if (activeTab === "report") subscribeReports(repMonthFilter.value || currentMonthStr());
+      if (activeTab === "pos") subscribePos(posDateFilter.value || todayStr());
     }
 
     function openDashboard() {
@@ -990,6 +1331,7 @@
     // Init default dates & previews
     attDateInput.value = todayStr();
     repDateInput.value = todayStr();
+    posDateFilter.value = todayStr();
     attMonthFilter.value = currentMonthStr();
     repMonthFilter.value = currentMonthStr();
 
@@ -1034,6 +1376,7 @@
       if (unsubSettings) unsubSettings();
       if (unsubAttendance) unsubAttendance();
       if (unsubReports) unsubReports();
+      if (unsubPos) unsubPos();
       kasirApp.classList.add("hidden");
       pinGate.classList.remove("hidden");
       pinInput.value = "";
@@ -1258,10 +1601,161 @@
       downloadCSV(`laporan-penjualan-${monthStr}.csv`, rows);
     });
 
+    // Event POS
+    posMenuGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-menu-idx]");
+      if (!btn) return;
+      const item = POS_MENU[Number(btn.dataset.menuIdx)];
+      if (!item) return;
+      const found = cart.find((c) => c.name === item.name && c.price === item.price);
+      if (found) found.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      renderCart();
+    });
+
+    posManualForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = cleanText(posItemName.value);
+      const price = Math.max(0, Number(posItemPrice.value || 0));
+      if (!name || price <= 0) return;
+      cart.push({ name, price, qty: 1 });
+      posItemName.value = "";
+      posItemPrice.value = "";
+      renderCart();
+    });
+
+    posCartList.addEventListener("click", (e) => {
+      const inc = e.target.closest("[data-cart-inc]");
+      const dec = e.target.closest("[data-cart-dec]");
+      if (inc) cart[Number(inc.dataset.cartInc)].qty += 1;
+      else if (dec) {
+        const idx = Number(dec.dataset.cartDec);
+        if (cart[idx].qty > 1) cart[idx].qty -= 1;
+        else cart.splice(idx, 1);
+      }
+      renderCart();
+    });
+
+    posClearCart.addEventListener("click", () => {
+      cart = [];
+      posDiscount.value = "0";
+      posCashReceived.value = "0";
+      renderCart();
+    });
+
+    [posDiscount, posPaymentMethod, posCashReceived].forEach((el) => el.addEventListener("input", renderCart));
+
+    posCheckoutBtn.addEventListener("click", async () => {
+      if (!cart.length) return showToast("Keranjang masih kosong.");
+      const t = calcTotals();
+      const method = posPaymentMethod.value;
+      if (method === "cash" && t.paid < t.total) return showToast("Uang diterima kurang dari total.");
+
+      const phoneId = digitsOnly(posMemberPhone.value.trim());
+      const txDate = posDateFilter.value || todayStr();
+      let stampNote = "";
+
+      const payload = {
+        txDate,
+        outlet: OUTLET_ID,
+        items: cart.map((c) => ({ ...c })),
+        totalQty: t.totalQty,
+        subtotal: t.subtotal,
+        discount: t.discount,
+        total: t.total,
+        paymentMethod: method,
+        paid: t.paid,
+        change: t.change,
+        memberPhone: phoneId || "",
+        createdAt: serverTimestamp()
+      };
+      await addDoc(collection(db, "pos_transactions"), payload);
+
+      const member = findRegisteredMember(phoneId);
+      let receiptMember = member;
+      if (member && posAutoStamp.checked && t.total >= MIN_STAMP_AMOUNT) {
+        const memberId = member.id;
+        await updateDoc(doc(db, "customers", memberId), { stamps: increment(1), updatedAt: serverTimestamp() });
+        await writeLog(memberId, "STAMP_ADD", `+1 stempel otomatis dari POS (${fmtRp(t.total)})`);
+        const nextStamps = Number(member.stamps || 0) + 1;
+        receiptMember = { ...member, stamps: nextStamps };
+        stampNote = `Member ${member.name || memberId} mendapat +1 stempel (${nextStamps}/${maxStamps})!`;
+      }
+
+      const methodLabel = method === "cash" ? "Tunai" : method === "qris" ? "QRIS" : "Transfer";
+      openReceiptModal({ ...payload, methodLabel, stampNote });
+
+      if (receiptMember) {
+        // Tombol Kirim WA sudah aktif di modal; buka langsung jika kasir mau
+      }
+
+      cart = [];
+      posDiscount.value = "0";
+      posCashReceived.value = "0";
+      posMemberPhone.value = "";
+      renderCart();
+      showToast("Transaksi POS tersimpan.");
+    });
+
+    posTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-pos]");
+      if (!btn || !confirm("Hapus transaksi POS ini?")) return;
+      await deleteDoc(doc(db, "pos_transactions", btn.dataset.delPos));
+      showToast("Transaksi dihapus.");
+    });
+
+    posDateFilter.addEventListener("change", () => subscribePos(posDateFilter.value || todayStr()));
+
+    posSendReportBtn.addEventListener("click", async () => {
+      if (!posRows.length) return showToast("Belum ada transaksi untuk ditutup.");
+      const reporterName = cleanText(posClosingName.value) || "Kasir POS";
+      const reportDate = posDateFilter.value || todayStr();
+      let unitsSold = 0;
+      let cashAmount = 0;
+      let nonCashAmount = 0;
+      for (const r of posRows) {
+        unitsSold += Number(r.totalQty || 0);
+        if (r.paymentMethod === "cash") cashAmount += Number(r.total || 0);
+        else nonCashAmount += Number(r.total || 0);
+      }
+      await addDoc(collection(db, "daily_sales_reports"), {
+        reportDate,
+        reporterName,
+        unitsSold,
+        cashAmount,
+        nonCashAmount,
+        expenseAmount: 0,
+        netAmount: cashAmount + nonCashAmount,
+        notes: `Tutup Kasir POS (${posRows.length} trx)`,
+        outlet: OUTLET_ID,
+        createdAt: serverTimestamp()
+      });
+      showToast("Terkirim ke Laporan Harian.");
+    });
+
+    rcWaBtn.addEventListener("click", () => {
+      if (lastReceipt) sendReceiptWhatsApp(lastReceipt);
+    });
+
+    rcPrintBtn.addEventListener("click", () => {
+      if (!lastReceipt) return;
+      const w = window.open("", "_blank", "width=360,height=600");
+      w.document.write(`<html><body onload="window.print();window.close()">${document.getElementById("receipt-printable").outerHTML}</body></html>`);
+      w.document.close();
+    });
+
+    rcCloseBtn.addEventListener("click", () => {
+      receiptModal.classList.add("hidden");
+      receiptModal.classList.remove("flex");
+    });
+
     closeQrBtn.addEventListener("click", () => {
       qrModal.classList.add("hidden");
       qrModal.classList.remove("flex");
     });
+
+    renderPosMenu();
+    renderCart();
 
     if (hasValidSession()) {
       openDashboard();
