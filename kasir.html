@@ -3,320 +3,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kasir — Titik Kumpul Coffee</title>
+  <title>Kasir — Kopi Titik Kumpul</title>
   <link rel="icon" href="data:," />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
-<body class="min-h-screen bg-[#EDEADF] text-[#2B1E18]">
+<body class="min-h-screen bg-[#FDFADF] text-[#2B1E18]">
   <!-- Gerbang PIN Kasir (Sesi 24 Jam) -->
   <section id="pin-gate" class="min-h-screen flex items-center justify-center p-4">
     <form id="pin-form" class="w-full max-w-sm bg-white rounded-2xl p-6 shadow border border-[#E2DACB] space-y-4">
       <div>
-        <h1 class="text-lg font-bold">Akses Kasir Titik Kumpul</h1>
-        <p class="text-xs text-[#6B574D]">Masukkan PIN sekali untuk sesi aktif 24 jam di perangkat ini.</p>
+        <h1 class="text-lg font-bold text-[#2B1E18]">Akses Kasir Titik Kumpul</h1>
+        <p class="text-xs text-[#6B5B50] mt-1">Masukkan PIN kasir untuk membuka dashboard (aktif 24 jam).</p>
       </div>
-      <input id="pin-input" type="password" inputmode="numeric" required placeholder="PIN Kasir"
-        class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#5C4033]" />
-      <button type="submit" class="w-full rounded-xl bg-[#5C4033] text-[#F5F2EB] py-2.5 text-sm font-semibold hover:bg-[#493227]">
+      <div>
+        <label for="pin-input" class="block text-xs font-medium text-[#4A3B32] mb-1">PIN Kasir</label>
+        <input
+          id="pin-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          required
+          placeholder="••••"
+          class="w-full rounded-xl border border-[#D4CBB8] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+        />
+      </div>
+      <p id="pin-error" class="text-xs text-red-600 hidden"></p>
+      <button
+        type="submit"
+        class="w-full rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2.5 transition"
+      >
         Masuk Dashboard
       </button>
-      <p id="pin-error" class="text-xs text-red-600 hidden"></p>
     </form>
   </section>
 
   <!-- Dashboard Kasir -->
-  <div id="cashier-app" class="hidden">
-    <header class="bg-[#3D2B22] text-[#F5F2EB] px-4 py-4 shadow">
-      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+  <div id="kasir-app" class="hidden min-h-screen flex flex-col">
+    <header class="bg-[#3D2B22] text-[#F5F2EB] px-4 py-3.5 shadow sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-lg font-bold">Dashboard Kasir</h1>
-          <p id="session-info" class="text-xs text-[#D4A373]">Sesi aktif 24 jam</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Dashboard Kasir — Titik Kumpul Coffee</h1>
+          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Kelola stempel, klaim & WhatsApp pelanggan</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btn-toggle-settings" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[#5C4033]">Pengaturan</button>
-          <button id="btn-lock" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[#D4A373]/50">Kunci</button>
+          <a
+            href="./index.html"
+            target="_blank"
+            rel="noopener"
+            class="px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-medium transition"
+          >
+            Portal Pelanggan
+          </a>
+          <button
+            id="logout-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-[#251914] hover:bg-black text-xs font-medium transition"
+          >
+            Kunci Sesi
+          </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-4xl mx-auto p-4 space-y-4">
-      <!-- Ringkasan -->
-      <section class="grid grid-cols-3 gap-3">
-        <div class="bg-[#3D2B22] text-[#F5F2EB] rounded-2xl p-4">
-          <p class="text-xs text-[#D4A373]">Total Pelanggan</p>
-          <p id="stat-customers" class="text-2xl font-bold mt-1">0</p>
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+      <!-- Ringkasan & Pengaturan Cepat -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm">
+          <p class="text-xs text-[#6B5B50]">Total Member Terdaftar</p>
+          <p id="stat-members" class="text-2xl font-bold mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB]">
-          <p class="text-xs text-[#6B574D]">Stempel Aktif</p>
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm">
+          <p class="text-xs text-[#6B5B50]">Total Stempel Aktif</p>
           <p id="stat-stamps" class="text-2xl font-bold mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB]">
-          <p class="text-xs text-[#6B574D]">Total Reward Klaim</p>
-          <p id="stat-rewards" class="text-2xl font-bold mt-1">0</p>
-        </div>
-      </section>
-
-      <!-- Panel Pengaturan & QR Registrasi -->
-      <section id="settings-panel" class="hidden bg-white rounded-2xl p-5 border border-[#E2DACB] space-y-4">
-        <h2 class="text-sm font-bold">Pengaturan Kedai & QR Registrasi</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <form id="settings-form" class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Target Stempel</label>
-              <input id="cfg-target" type="number" min="3" max="30" class="w-full rounded-xl border px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">PIN Kasir Baru (kosongkan jika tidak diubah)</label>
-              <input id="cfg-pin" type="password" inputmode="numeric" placeholder="****" class="w-full rounded-xl border px-3 py-2 text-sm" />
-            </div>
-            <button type="submit" class="rounded-xl bg-[#5C4033] text-[#F5F2EB] px-4 py-2 text-xs font-semibold">
-              Simpan Pengaturan
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-[#6B5B50]">Target Reward</p>
+            <p id="stat-max-stamps" class="text-2xl font-bold mt-1">10</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="max-stamps-input"
+              type="number"
+              min="1"
+              max="50"
+              value="10"
+              class="w-16 rounded-lg border border-[#D4CBB8] px-2 py-1.5 text-sm text-center"
+            />
+            <button
+              id="save-settings-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-[#5C4033] text-white text-xs font-semibold hover:bg-[#463026]"
+            >
+              Simpan
             </button>
-            <p id="cfg-status" class="text-xs text-emerald-700"></p>
-          </form>
-          <div class="flex flex-col items-center justify-center bg-[#F7F4EC] rounded-xl p-4 text-center">
-            <p class="text-xs font-semibold mb-2">QR Registrasi Pelanggan</p>
-            <canvas id="table-qr"></canvas>
-            <p class="text-[11px] text-[#6B574D] mt-2">Arahkan ke index.html</p>
           </div>
         </div>
       </section>
 
-      <!-- Cari & Tambah Cepat -->
-      <section class="bg-white rounded-2xl p-4 border border-[#E2DACB] flex flex-col sm:flex-row gap-2.5">
-        <input id="search-input" type="search" placeholder="Cari nama atau nomor HP..."
-          class="flex-1 rounded-xl border border-[#D4CBB8] px-3.5 py-2 text-sm" />
-        <button id="btn-quick-register" type="button"
-          class="rounded-xl bg-[#5C4033] text-[#F5F2EB] px-4 py-2 text-sm font-semibold">
-          + Member Baru
-        </button>
+      <!-- Tambah Member & Cari -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <form id="add-member-form" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-[#2B1E18]">Daftar / Tambah Member Baru</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              id="new-phone"
+              type="tel"
+              required
+              placeholder="No. HP (cth: 082347034144)"
+              class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+            />
+            <input
+              id="new-name"
+              type="text"
+              required
+              placeholder="Nama Pelanggan"
+              class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+            />
+            <button
+              type="submit"
+              class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2 px-4 transition"
+            >
+              + Tambah Member
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-[#2B1E18]">Cari Member</h2>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Ketik nama atau nomor HP..."
+            class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C4033]"
+          />
+        </div>
       </section>
 
-      <!-- Daftar Pelanggan -->
-      <section class="bg-white rounded-2xl border border-[#E2DACB] overflow-hidden">
+      <!-- Daftar Member -->
+      <section class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-[#EFEAE0] flex items-center justify-between">
+          <h2 class="text-sm font-bold">Daftar Pelanggan</h2>
+          <span id="status-toast" class="text-xs text-[#5C4033] font-medium"></span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
-            <thead class="bg-[#F7F4EC] text-xs uppercase text-[#6B574D]">
+            <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
               <tr>
                 <th class="px-4 py-3">Pelanggan</th>
-                <th class="px-4 py-3">Progres</th>
-                <th class="px-4 py-3">Reward</th>
-                <th class="px-4 py-3 text-right">Aksi Kasir</th>
+                <th class="px-4 py-3">Stempel</th>
+                <th class="px-4 py-3">Klaim</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="customers-tbody" class="divide-y divide-[#EFECE4]"></tbody>
+            <tbody id="member-tbody" class="divide-y divide-[#EFEAE0]">
+              <tr>
+                <td colspan="4" class="px-4 py-8 text-center text-xs text-[#7A6B60]">Memuat data pelanggan...</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
 
-  <script type="module">
-    import { ensureAuth } from "./js/firebase.js";
-    import {
-      normalizePhone,
-      subscribeSettings,
-      subscribeAllCustomers,
-      saveSettings,
-      registerOrOpenCustomer,
-      adjustStamp,
-      claimReward
-    } from "./js/store.js";
-    import {
-      saveCashierSession,
-      isCashierSessionValid,
-      getSessionRemainingHours,
-      clearCashierSession
-    } from "./js/cashier-session.js";
-    import { renderStampCardBlob } from "./js/card-canvas.js";
-    import { buildProgressMessage, shareCardToWhatsApp } from "./js/wa-share.js";
+  <!-- Modal QR Member -->
+  <div id="qr-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
+      <div>
+        <h3 id="qr-member-name" class="font-bold text-base"></h3>
+        <p id="qr-member-phone" class="text-xs text-[#6B5B50]"></p>
+      </div>
+      <div class="flex justify-center">
+        <canvas id="qr-canvas"></canvas>
+      </div>
+      <button
+        id="close-qr-btn"
+        type="button"
+        class="w-full rounded-xl bg-[#3D2B22] text-white text-sm font-semibold py-2"
+      >
+        Tutup
+      </button>
+    </div>
+  </div>
 
-    let settings = { targetStamps: 10, adminPin: "1234", pinUpdatedAt: "v1" };
-    let customers = [];
-    let searchTerm = "";
+  <script type="module">
+    import { ensureAuth, db } from "./js/firebase.js";
+    import { openCustomerWhatsApp, normalizeWaPhone } from "./js/wa-share.js";
+    import {
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      onSnapshot,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const CARD_PORTAL_URL = "https://nasargante-afk.github.io/loyaltycard.tikum/index.html";
+    const SESSION_KEY = "tikum_kasir_session_v1";
+    const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+    const CASHIER_PIN = "1234"; // Ganti sesuai PIN kasir Anda
 
     const pinGate = document.getElementById("pin-gate");
-    const cashierApp = document.getElementById("cashier-app");
     const pinForm = document.getElementById("pin-form");
+    const pinInput = document.getElementById("pin-input");
     const pinError = document.getElementById("pin-error");
+    const kasirApp = document.getElementById("kasir-app");
+    const logoutBtn = document.getElementById("logout-btn");
 
-    function updateGateVisibility() {
-      const valid = isCashierSessionValid(settings.pinUpdatedAt);
-      pinGate.classList.toggle("hidden", valid);
-      cashierApp.classList.toggle("hidden", !valid);
-      if (valid) {
-        const hrs = getSessionRemainingHours();
-        document.getElementById("session-info").textContent = `Sesi aktif • Sisa ±${hrs} jam`;
+    const statMembers = document.getElementById("stat-members");
+    const statStamps = document.getElementById("stat-stamps");
+    const statMaxStamps = document.getElementById("stat-max-stamps");
+    const maxStampsInput = document.getElementById("max-stamps-input");
+    const saveSettingsBtn = document.getElementById("save-settings-btn");
+
+    const addMemberForm = document.getElementById("add-member-form");
+    const newPhoneInput = document.getElementById("new-phone");
+    const newNameInput = document.getElementById("new-name");
+    const searchInput = document.getElementById("search-input");
+    const memberTbody = document.getElementById("member-tbody");
+    const statusToast = document.getElementById("status-toast");
+
+    const qrModal = document.getElementById("qr-modal");
+    const qrMemberName = document.getElementById("qr-member-name");
+    const qrMemberPhone = document.getElementById("qr-member-phone");
+    const qrCanvas = document.getElementById("qr-canvas");
+    const closeQrBtn = document.getElementById("close-qr-btn");
+
+    let members = [];
+    let maxStamps = 10;
+    let unsubMembers = null;
+    let unsubSettings = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.textContent = "";
+      }, 3000);
+    }
+
+    function hasValidSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && parsed.expiresAt && Date.now() < parsed.expiresAt);
+      } catch {
+        return false;
       }
+    }
+
+    function setSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ expiresAt: Date.now() + SESSION_TTL_MS }));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    function sanitizePhoneId(raw) {
+      return String(raw || "").replace(/\D/g, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     function renderStats() {
-      document.getElementById("stat-customers").textContent = String(customers.length);
-      const totalStamps = customers.reduce((sum, c) => sum + Number(c.stamps || 0), 0);
-      const totalRewards = customers.reduce((sum, c) => sum + Number(c.totalRewards || 0), 0);
-      document.getElementById("stat-stamps").textContent = String(totalStamps);
-      document.getElementById("stat-rewards").textContent = String(totalRewards);
+      statMembers.textContent = String(members.length);
+      const totalStamps = members.reduce((sum, m) => sum + Number(m.stamps || 0), 0);
+      statStamps.textContent = String(totalStamps);
+      statMaxStamps.textContent = String(maxStamps);
     }
 
-    function renderTable() {
-      const target = Number(settings.targetStamps || 10);
-      const q = searchTerm.trim().toLowerCase();
-      const filtered = customers.filter((c) => {
-        const name = String(c.name || "").toLowerCase();
-        const phone = String(c.phone || c.id || "").toLowerCase();
-        return !q || name.includes(q) || phone.includes(q);
+    function renderMembers() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const filtered = members.filter((m) => {
+        if (!q) return true;
+        return (
+          String(m.name || "").toLowerCase().includes(q) ||
+          String(m.phone || "").toLowerCase().includes(q) ||
+          String(m.id || "").toLowerCase().includes(q)
+        );
       });
 
-      const tbody = document.getElementById("customers-tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-[#8A7A70]">Tidak ada data pelanggan.</td></tr>`;
+        memberTbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-xs text-[#7A6B60]">
+              ${q ? "Member tidak ditemukan." : "Belum ada member terdaftar."}
+            </td>
+          </tr>
+        `;
         return;
       }
 
-      tbody.innerHTML = filtered
-        .map((c) => {
-          const stamps = Number(c.stamps || 0);
-          const canClaim = stamps >= target;
-          return `<tr data-phone="${c.id}">
-            <td class="px-4 py-3">
-              <div class="font-semibold">${c.name || "Pelanggan"}</div>
-              <div class="text-xs text-[#6B574D]">${c.phone || c.id}</div>
-            </td>
-            <td class="px-4 py-3 font-semibold">${stamps} / ${target}</td>
-            <td class="px-4 py-3">${Number(c.totalRewards || 0)}x</td>
-            <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-              <button data-act="undo" class="px-2.5 py-1.5 rounded-lg border text-xs">-1</button>
-              <button data-act="add" class="px-3 py-1.5 rounded-lg bg-[#5C4033] text-[#F5F2EB] text-xs font-semibold">+ Stamp</button>
-              ${canClaim ? `<button data-act="claim" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Klaim</button>` : ""}
-              <button data-act="wa" class="px-2.5 py-1.5 rounded-lg bg-[#EDEADF] text-[#3D2B22] text-xs font-semibold">WA</button>
-            </td>
-          </tr>`;
+      memberTbody.innerHTML = filtered
+        .map((m) => {
+          const stamps = Number(m.stamps || 0);
+          const claims = Number(m.claims || 0);
+          const canClaim = stamps >= maxStamps;
+          return `
+            <tr data-id="${escapeHtml(m.id)}" class="hover:bg-[#FAF7F0]">
+              <td class="px-4 py-3">
+                <div class="font-semibold text-[#2B1E18]">${escapeHtml(m.name || "Pelanggan")}</div>
+                <div class="text-xs text-[#6B5B50]">${escapeHtml(m.phone || m.id)}</div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  canClaim ? "bg-emerald-100 text-emerald-800" : "bg-[#EFE7DA] text-[#4A3B32]"
+                }">
+                  ${stamps} / ${maxStamps}
+                </span>
+              </td>
+              <td class="px-4 py-3 font-medium">${claims}x</td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap justify-end gap-1.5">
+                  <button type="button" data-action="plus" class="px-2.5 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#463026] text-white text-xs font-semibold">+1</button>
+                  <button type="button" data-action="minus" class="px-2.5 py-1.5 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-[#2B1E18] text-xs font-semibold">-1</button>
+                  <button
+                    type="button"
+                    data-action="claim"
+                    ${canClaim ? "" : "disabled"}
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
+                      canClaim
+                        ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+                        : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    }"
+                  >
+                    Klaim
+                  </button>
+                  <button type="button" data-action="qr" class="px-2.5 py-1.5 rounded-lg border border-[#D4CBB8] hover:bg-[#F5F0E6] text-xs font-medium">QR</button>
+                  <button type="button" data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold">WA</button>
+                </div>
+              </td>
+            </tr>
+          `;
         })
         .join("");
     }
 
+    async function writeLog(phoneId, type, note) {
+      await addDoc(collection(db, "customers", phoneId, "logs"), {
+        type,
+        note,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    async function startListeners() {
+      await ensureAuth();
+
+      if (unsubSettings) unsubSettings();
+      if (unsubMembers) unsubMembers();
+
+      const settingsRef = doc(db, "settings", "loyalty");
+      unsubSettings = onSnapshot(settingsRef, (snap) => {
+        if (snap.exists()) {
+          const val = Number(snap.data().maxStamps || 10);
+          maxStamps = val > 0 ? val : 10;
+          maxStampsInput.value = String(maxStamps);
+          renderStats();
+          renderMembers();
+        }
+      });
+
+      const customersRef = collection(db, "customers");
+      unsubMembers = onSnapshot(customersRef, (snap) => {
+        members = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+        renderStats();
+        renderMembers();
+      });
+    }
+
+    function openDashboard() {
+      pinGate.classList.add("hidden");
+      kasirApp.classList.remove("hidden");
+      startListeners().catch((err) => {
+        console.error(err);
+        showToast("Gagal memuat data Firestore.");
+      });
+    }
+
     pinForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const inputPin = document.getElementById("pin-input").value.trim();
-      if (inputPin !== String(settings.adminPin || "1234")) {
-        pinError.textContent = "PIN salah.";
+      if (pinInput.value.trim() === CASHIER_PIN) {
+        pinError.classList.add("hidden");
+        setSession();
+        openDashboard();
+      } else {
+        pinError.textContent = "PIN kasir salah.";
         pinError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      clearSession();
+      if (unsubMembers) unsubMembers();
+      if (unsubSettings) unsubSettings();
+      kasirApp.classList.add("hidden");
+      pinGate.classList.remove("hidden");
+      pinInput.value = "";
+    });
+
+    saveSettingsBtn.addEventListener("click", async () => {
+      const nextMax = Math.max(1, Math.min(50, Number(maxStampsInput.value || 10)));
+      await setDoc(doc(db, "settings", "loyalty"), { maxStamps: nextMax }, { merge: true });
+      maxStamps = nextMax;
+      renderStats();
+      renderMembers();
+      showToast(`Target stempel disimpan: ${nextMax}`);
+    });
+
+    addMemberForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phoneRaw = newPhoneInput.value.trim();
+      const phoneId = sanitizePhoneId(phoneRaw);
+      const name = newNameInput.value.trim();
+      if (!phoneId || !name) return;
+
+      const phoneNormalized = normalizeWaPhone(phoneId);
+      await setDoc(
+        doc(db, "customers", phoneId),
+        {
+          phone: phoneId,
+          phoneNormalized,
+          name,
+          stamps: 0,
+          claims: 0,
+          updatedAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      await writeLog(phoneId, "REGISTER", `Member terdaftar: ${name}`);
+
+      newPhoneInput.value = "";
+      newNameInput.value = "";
+      showToast(`Member ${name} tersimpan.`);
+    });
+
+    searchInput.addEventListener("input", renderMembers);
+
+    memberTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const row = btn.closest("tr[data-id]");
+      if (!row) return;
+
+      const id = row.dataset.id;
+      const member = members.find((m) => m.id === id);
+      if (!member) return;
+
+      const action = btn.dataset.action;
+      const ref = doc(db, "customers", id);
+
+      if (action === "wa") {
+        const res = openCustomerWhatsApp(
+          { ...member, maxStamps },
+          `${CARD_PORTAL_URL}?phone=${encodeURIComponent(member.phone || id)}`
+        );
+        if (!res.ok) {
+          showToast(res.reason || "Nomor WA tidak valid.");
+        }
         return;
       }
-      pinError.classList.add("hidden");
-      saveCashierSession(settings.pinUpdatedAt);
-      updateGateVisibility();
-    });
 
-    document.getElementById("btn-lock").addEventListener("click", () => {
-      clearCashierSession();
-      updateGateVisibility();
-    });
-
-    document.getElementById("btn-toggle-settings").addEventListener("click", () => {
-      const panel = document.getElementById("settings-panel");
-      panel.classList.toggle("hidden");
-      document.getElementById("cfg-target").value = settings.targetStamps || 10;
-      const memberUrl = new URL("./index.html", window.location.href).href;
-      if (window.QRCode) {
-        window.QRCode.toCanvas(document.getElementById("table-qr"), memberUrl, { width: 140, margin: 1 });
-      }
-    });
-
-    document.getElementById("settings-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const targetStamps = Number(document.getElementById("cfg-target").value || 10);
-      const newPin = document.getElementById("cfg-pin").value.trim();
-      const payload = { targetStamps };
-      if (newPin) {
-        payload.adminPin = newPin;
-        payload.pinUpdatedAt = String(Date.now());
-      }
-      await saveSettings(payload);
-      if (newPin) saveCashierSession(payload.pinUpdatedAt);
-      document.getElementById("cfg-pin").value = "";
-      document.getElementById("cfg-status").textContent = "Pengaturan tersimpan.";
-    });
-
-    document.getElementById("search-input").addEventListener("input", (e) => {
-      searchTerm = e.target.value;
-      renderTable();
-    });
-
-    document.getElementById("btn-quick-register").addEventListener("click", async () => {
-      const phone = prompt("Nomor HP pelanggan (contoh 0852...):");
-      if (!phone) return;
-      const name = prompt("Nama pelanggan:") || "Pelanggan";
-      await registerOrOpenCustomer({ name, phone: normalizePhone(phone) });
-    });
-
-    document.getElementById("customers-tbody").addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-act]");
-      if (!btn) return;
-      const row = btn.closest("tr[data-phone]");
-      const phone = row?.dataset.phone;
-      const customer = customers.find((c) => c.id === phone);
-      if (!customer) return;
-
-      const act = btn.dataset.act;
-      const target = Number(settings.targetStamps || 10);
-      const cardUrl = `${new URL("./index.html", window.location.href).href}?phone=${encodeURIComponent(customer.id)}`;
-
-      try {
-        if (act === "add") {
-          const nextStamps = await adjustStamp({ phone: customer.id, delta: 1, targetStamps: target });
-          const blob = await renderStampCardBlob({
-            name: customer.name,
-            phone: customer.phone || customer.id,
-            stamps: nextStamps,
-            target,
-            totalRewards: customer.totalRewards || 0
-          });
-          const msg = buildProgressMessage({ name: customer.name, stamps: nextStamps, target, cardUrl });
-          await shareCardToWhatsApp({ phone: customer.phone || customer.id, message: msg, blob, fileName: `kartu-${customer.id}.png` });
-        } else if (act === "undo") {
-          await adjustStamp({ phone: customer.id, delta: -1, targetStamps: target });
-        } else if (act === "claim") {
-          await claimReward({ phone: customer.id, targetStamps: target });
-          const blob = await renderStampCardBlob({
-            name: customer.name,
-            phone: customer.phone || customer.id,
-            stamps: 0,
-            target,
-            totalRewards: Number(customer.totalRewards || 0) + 1
-          });
-          const msg = buildProgressMessage({ name: customer.name, stamps: 0, target, action: "claim", cardUrl });
-          await shareCardToWhatsApp({ phone: customer.phone || customer.id, message: msg, blob, fileName: `kartu-${customer.id}.png` });
-        } else if (act === "wa") {
-          const blob = await renderStampCardBlob({
-            name: customer.name,
-            phone: customer.phone || customer.id,
-            stamps: Number(customer.stamps || 0),
-            target,
-            totalRewards: customer.totalRewards || 0
-          });
-          const msg = buildProgressMessage({ name: customer.name, stamps: Number(customer.stamps || 0), target, cardUrl });
-          await shareCardToWhatsApp({ phone: customer.phone || customer.id, message: msg, blob, fileName: `kartu-${customer.id}.png` });
+      if (action === "qr") {
+        qrMemberName.textContent = member.name || "Pelanggan";
+        qrMemberPhone.textContent = member.phone || id;
+        qrModal.classList.remove("hidden");
+        qrModal.classList.add("flex");
+        if (window.QRCode && window.QRCode.toCanvas) {
+          await window.QRCode.toCanvas(qrCanvas, member.phone || id, { width: 200 });
         }
-      } catch (err) {
-        alert(err.message || "Aksi gagal.");
+        return;
+      }
+
+      if (action === "plus") {
+        await updateDoc(ref, {
+          stamps: increment(1),
+          updatedAt: serverTimestamp()
+        });
+        await writeLog(id, "STAMP_ADD", "+1 stempel oleh kasir");
+        showToast(`+1 stempel untuk ${member.name || id}`);
+      } else if (action === "minus") {
+        const nextStamps = Math.max(0, Number(member.stamps || 0) - 1);
+        await updateDoc(ref, {
+          stamps: nextStamps,
+          updatedAt: serverTimestamp()
+        });
+        await writeLog(id, "STAMP_SUB", "-1 stempel oleh kasir");
+        showToast(`-1 stempel untuk ${member.name || id}`);
+      } else if (action === "claim") {
+        if (Number(member.stamps || 0) < maxStamps) return;
+        await updateDoc(ref, {
+          stamps: 0,
+          claims: increment(1),
+          updatedAt: serverTimestamp()
+        });
+        await writeLog(id, "CLAIM", `Klaim reward (${maxStamps} stempel)`);
+        showToast(`Reward diklaim untuk ${member.name || id}`);
       }
     });
 
-    (async function init() {
-      await ensureAuth();
-      subscribeSettings((cfg) => {
-        settings = cfg;
-        updateGateVisibility();
-        renderTable();
-      });
-      subscribeAllCustomers((list) => {
-        customers = list;
-        renderStats();
-        renderTable();
-      });
-    })();
+    closeQrBtn.addEventListener("click", () => {
+      qrModal.classList.add("hidden");
+      qrModal.classList.remove("flex");
+    });
+
+    if (hasValidSession()) {
+      openDashboard();
+    }
   </script>
 </body>
 </html>
