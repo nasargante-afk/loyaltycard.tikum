@@ -169,8 +169,9 @@
         <h3 id="qr-member-name" class="font-bold text-base"></h3>
         <p id="qr-member-phone" class="text-xs text-[#6B5B50]"></p>
       </div>
-      <div class="flex justify-center">
-        <canvas id="qr-canvas"></canvas>
+      <div class="flex flex-col items-center justify-center">
+        <canvas id="qr-canvas" class="hidden"></canvas>
+        <img id="qr-fallback-img" alt="QR Member" class="hidden w-48 h-48 mx-auto rounded-xl border border-[#E2DACB]" />
       </div>
       <button
         id="close-qr-btn"
@@ -225,6 +226,7 @@
     const qrMemberName = document.getElementById("qr-member-name");
     const qrMemberPhone = document.getElementById("qr-member-phone");
     const qrCanvas = document.getElementById("qr-canvas");
+    const qrFallbackImg = document.getElementById("qr-fallback-img");
     const closeQrBtn = document.getElementById("close-qr-btn");
 
     let members = [];
@@ -498,13 +500,29 @@
       }
 
       if (action === "qr") {
+        const phoneVal = digitsOnly(member.phone || id) || String(member.phone || id);
         qrMemberName.textContent = member.name || "Pelanggan";
-        qrMemberPhone.textContent = member.phone || id;
+        qrMemberPhone.textContent = phoneVal;
         qrModal.classList.remove("hidden");
         qrModal.classList.add("flex");
-        if (window.QRCode && window.QRCode.toCanvas) {
-          await window.QRCode.toCanvas(qrCanvas, member.phone || id, { width: 200 });
+
+        qrCanvas.classList.add("hidden");
+        qrFallbackImg.classList.add("hidden");
+
+        try {
+          if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+            await window.QRCode.toCanvas(qrCanvas, phoneVal, { width: 200 });
+            qrCanvas.classList.remove("hidden");
+            return;
+          }
+        } catch (err) {
+          console.warn("QRCode toCanvas gagal, pakai fallback:", err);
         }
+
+        qrFallbackImg.src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" +
+          encodeURIComponent(phoneVal);
+        qrFallbackImg.classList.remove("hidden");
         return;
       }
 
