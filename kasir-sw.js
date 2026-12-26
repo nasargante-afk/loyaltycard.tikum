@@ -1,4 +1,4 @@
-const CACHE_NAME = "tikum-kasir-v1";
+const CACHE_NAME = "tikum-kasir-v2";
 const CORE_ASSETS = [
   "./kasir.html",
   "./kasir.webmanifest",
