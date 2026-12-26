@@ -17,6 +17,7 @@
         display: none !important;
       }
       #outlet-qr-poster {
+        display: block !important;
         box-shadow: none !important;
         border: 2px solid #3D2B22 !important;
         margin: 0 auto !important;
@@ -51,10 +52,20 @@
       </div>
     </header>
 
-    <!-- Poster QR Daftar Mandiri untuk Ditempel di Outlet -->
-    <section id="outlet-qr-poster" class="bg-white rounded-2xl p-6 border border-[#E2DACB] shadow-sm text-center space-y-4">
+    <!-- Poster QR Daftar Mandiri (Default Tersembunyi, Muncul Saat Tombol Diklik) -->
+    <section id="outlet-qr-poster" class="hidden bg-white rounded-2xl p-6 border border-[#E2DACB] shadow-sm text-center space-y-4">
+      <div class="flex items-center justify-between no-print">
+        <span class="text-[11px] font-bold tracking-widest uppercase text-[#5C4033]">Poster QR Outlet</span>
+        <button
+          id="close-outlet-qr-btn"
+          type="button"
+          class="text-xs font-semibold text-[#6B5B50] hover:text-[#2B1E18]"
+        >
+          Tutup
+        </button>
+      </div>
+
       <div class="space-y-1">
-        <p class="text-[11px] font-bold tracking-widest uppercase text-[#5C4033]">Daftar & Cek Stempel Mandiri</p>
         <h2 class="text-xl font-bold text-[#2B1E18]">Titik Kumpul Coffee</h2>
         <p class="text-xs text-[#6B5B50]">Scan QR ini dengan kamera HP untuk daftar member atau cek kartu stempel Anda.</p>
       </div>
@@ -190,6 +201,7 @@
     const STORAGE_PHONE_KEY = "tikum_member_phone_v1";
 
     const toggleOutletQrBtn = document.getElementById("toggle-outlet-qr-btn");
+    const closeOutletQrBtn = document.getElementById("close-outlet-qr-btn");
     const changePhoneBtn = document.getElementById("change-phone-btn");
 
     const outletQrPoster = document.getElementById("outlet-qr-poster");
@@ -225,6 +237,7 @@
     let maxStamps = 10;
     let unsubMember = null;
     let unsubSettings = null;
+    let outletQrRendered = false;
 
     function digitsOnly(raw) {
       return Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
@@ -263,7 +276,8 @@
       return "";
     }
 
-    async function renderOutletQr() {
+    async function renderOutletQr(force = false) {
+      if (outletQrRendered && !force) return;
       const portalUrl = getPortalBaseUrl();
       outletQrUrlEl.textContent = portalUrl;
 
@@ -274,6 +288,7 @@
         if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
           await window.QRCode.toCanvas(outletQrCanvas, portalUrl, { width: 210 });
           outletQrCanvas.classList.remove("hidden");
+          outletQrRendered = true;
           return;
         }
       } catch (err) {
@@ -284,6 +299,7 @@
         "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
         encodeURIComponent(portalUrl);
       outletQrImg.classList.remove("hidden");
+      outletQrRendered = true;
     }
 
     function renderStampGrid(stamps, target) {
@@ -389,6 +405,10 @@
       }
     });
 
+    closeOutletQrBtn.addEventListener("click", () => {
+      outletQrPoster.classList.add("hidden");
+    });
+
     printOutletQrBtn.addEventListener("click", async () => {
       await renderOutletQr();
       window.print();
@@ -452,9 +472,7 @@
       cardSection.classList.add("hidden");
       changePhoneBtn.classList.add("hidden");
       lookupSection.classList.remove("hidden");
-      outletQrPoster.classList.remove("hidden");
       phoneInput.value = currentPhone;
-      renderOutletQr();
     });
 
     saveCardBtn.addEventListener("click", async () => {
@@ -498,8 +516,6 @@
       if (!win) window.location.href = url;
     });
 
-    renderOutletQr();
-
     const paramPhone = extractPhoneFromUrl();
     const savedPhone = digitsOnly(localStorage.getItem(STORAGE_PHONE_KEY) || "");
     const initialPhone = paramPhone || savedPhone;
@@ -507,7 +523,6 @@
     if (initialPhone) {
       subscribeMember(initialPhone).catch((err) => {
         console.error(err);
-        outletQrPoster.classList.remove("hidden");
         lookupSection.classList.remove("hidden");
         lookupStatus.textContent = "Gagal memuat kartu member.";
       });
