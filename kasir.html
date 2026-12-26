@@ -1,697 +1,242 @@
-kasir.html
-100%
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex,nofollow">
-    <title>Dashboard Kasir - Kedai Titik Kumpul</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        espresso: {
-                            950: '#1a110d',
-                            900: '#271913',
-                            800: '#3c271e',
-                            700: '#53372a',
-                            600: '#6f4b3a',
-                        },
-                        cream: {
-                            50: '#fdfaf6',
-                            100: '#f8f2e9',
-                            200: '#efe3d1',
-                            300: '#e2ceb2',
-                        },
-                        caramel: {
-                            400: '#e5a95d',
-                            500: '#d48d3b',
-                            600: '#b87228',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #f8f2e9;
-            color: #271913;
-        }
-    </style>
-    <meta name="theme-color" content="#271913" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir — Kedai Titik Kumpul</title>
+  <meta name="theme-color" content="#140f0c" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root { --bg: #140f0c; --card: #221914; --card-2: #2d211a; --gold: #d9a441; --cream: #f5ead6; --muted: #b8a692; --ok: #38b27c; --warn: #e06d53; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #2c1e16, var(--bg) 65%); color: var(--cream); min-height: 100vh; padding: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--gold); }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .panel { background: var(--card); border: 1px solid #3c2c22; border-radius: 14px; padding: 16px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #523e31; background: #17110d; color: var(--cream); margin-bottom: 10px; font-size: 0.95rem; }
+    button.btn, a.btn { padding: 10px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; background: var(--gold); color: #19110b; text-decoration: none; display: inline-flex; align-items: center; font-size: 0.9rem; }
+    button.btn.secondary, a.btn.secondary { background: #3b2c23; color: var(--cream); }
+    button.btn.ok { background: var(--ok); color: #091a12; }
+    button.btn.warn { background: var(--warn); color: #fff; }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .member-item { background: var(--card-2); border: 1px solid #463429; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .status { font-size: 0.85rem; color: var(--gold); min-height: 20px; margin-top: 6px; }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-    <!-- Header Khusus Kasir -->
-    <header class="bg-espresso-900 text-cream-50 shadow-lg sticky top-0 z-30 border-b border-espresso-800">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-caramel-500 flex items-center justify-center text-espresso-950 shadow-inner shrink-0">
-                    <i data-lucide="shield-check" class="w-5 h-5 stroke-[2.5]"></i>
-                </div>
-                <div>
-                    <h1 class="font-serif text-lg sm:text-xl font-bold leading-tight tracking-wide text-cream-50">Kasir Titik Kumpul</h1>
-                    <p class="text-[11px] text-caramel-400 font-medium">@tikum.pangkep • Panel Internal</p>
-                </div>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-espresso-800 text-cream-200 text-xs font-medium border border-espresso-700/70">
-                HP Kasir
-            </span>
-        </div>
-    </header>
-
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
-        <!-- Panel PIN Admin -->
-        <div id="admin-pin-panel" class="max-w-sm mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-cream-200 text-center space-y-5 mt-6">
-            <div class="w-14 h-14 bg-espresso-900 text-caramel-400 rounded-2xl flex items-center justify-center mx-auto shadow-md">
-                <i data-lucide="lock" class="w-7 h-7"></i>
-            </div>
-            <div>
-                <h2 class="font-serif text-2xl font-bold text-espresso-900">Akses Kasir / Admin</h2>
-                <p class="text-xs text-espresso-600 mt-1">Masukkan PIN untuk mengelola stempel & data pelanggan.</p>
-            </div>
-            <div class="space-y-3">
-                <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••"
-                    class="w-full text-center text-2xl tracking-[0.5em] font-mono py-3 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500">
-                <p class="text-[11px] text-espresso-600 bg-cream-100 py-1.5 px-3 rounded-lg inline-block">
-                    PIN Default: <strong class="font-mono text-espresso-900">1234</strong> (ubah di Pengaturan)
-                </p>
-            </div>
-            <button onclick="verifyAdminPin()" class="w-full bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold py-3 rounded-xl shadow-md transition">
-                Masuk Dashboard
-            </button>
-        </div>
-
-        <!-- Dashboard Admin -->
-        <div id="admin-dashboard-panel" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl shadow-sm border border-cream-200">
-                <div>
-                    <h2 class="font-serif text-2xl font-bold text-espresso-900">Dashboard Kasir</h2>
-                    <p class="text-xs text-espresso-600">Kelola stempel, klaim hadiah, dan kirim pesan WhatsApp pelanggan.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="openQrModal()" class="bg-caramel-500 hover:bg-caramel-600 text-espresso-950 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
-                        <i data-lucide="qr-code" class="w-4 h-4"></i>
-                        QR Registrasi Meja
-                    </button>
-                    <button onclick="openSettingsModal()" class="bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                        Pengaturan
-                    </button>
-                    <button onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-3 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5" title="Kunci Dashboard">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-espresso-900 text-cream-50 p-5 rounded-2xl shadow-md flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-cream-300 font-medium">Total Pelanggan</p>
-                        <h3 id="stat-total-customers" class="text-3xl font-bold mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-espresso-800 text-caramel-400 flex items-center justify-center">
-                        <i data-lucide="users" class="w-6 h-6"></i>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-cream-200 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-espresso-600 font-medium">Stempel Aktif Beredar</p>
-                        <h3 id="stat-active-stamps" class="text-3xl font-bold text-espresso-900 mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-cream-100 text-caramel-600 flex items-center justify-center">
-                        <i data-lucide="stamp" class="w-6 h-6"></i>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-cream-200 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-espresso-600 font-medium">Total Hadiah Diklaim</p>
-                        <h3 id="stat-total-redeemed" class="text-3xl font-bold text-caramel-600 mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <i data-lucide="gift" class="w-6 h-6"></i>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-3xl shadow-sm border border-cream-200 overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cream-50/50">
-                    <h3 class="font-bold text-espresso-900 flex items-center gap-2">
-                        <i data-lucide="list" class="w-4 h-4 text-caramel-600"></i>
-                        Daftar Pelanggan
-                    </h3>
-                    <div class="relative w-full sm:w-72">
-                        <i data-lucide="search" class="w-4 h-4 text-espresso-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="admin-search-input" oninput="renderAdminCustomerList()" placeholder="Cari nama atau nomor HP..."
-                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-cream-300 bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm">
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-cream-100/70 text-espresso-700 text-xs uppercase tracking-wider border-b border-cream-200">
-                                <th class="px-5 py-3.5 font-semibold">Pelanggan</th>
-                                <th class="px-5 py-3.5 font-semibold">Progres Stempel</th>
-                                <th class="px-5 py-3.5 font-semibold hidden sm:table-cell">Total Reward</th>
-                                <th class="px-5 py-3.5 font-semibold text-right">Aksi Kasir</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-customer-table" class="divide-y divide-cream-200 text-sm"></tbody>
-                    </table>
-                </div>
-                <div id="admin-empty-state" class="hidden py-12 text-center text-espresso-600">
-                    <i data-lucide="coffee" class="w-10 h-10 mx-auto text-cream-300 mb-2"></i>
-                    <p class="text-sm font-medium">Belum ada pelanggan yang sesuai pencarian.</p>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="py-5 text-center text-xs text-espresso-600 border-t border-cream-200 bg-cream-50">
-        &copy; 2026 Kedai Titik Kumpul (@tikum.pangkep) • Panel Kasir Internal
-    </footer>
-
-    <!-- MODAL QR -->
-    <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-cream-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
-                <h3 class="font-serif text-lg font-bold text-espresso-900">QR Registrasi Member</h3>
-                <button onclick="closeModal('modal-qr')" class="p-1.5 rounded-lg hover:bg-cream-100 text-espresso-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <p class="text-xs text-espresso-600">Arahkan kamera HP pelanggan ke QR Code ini untuk membuka halaman pendaftaran member.</p>
-            <div id="qrcode-container" class="flex justify-center p-4 bg-white rounded-2xl border-2 border-dashed border-caramel-400 mx-auto w-fit"></div>
-            <p class="font-serif font-bold text-espresso-900 text-base">Kedai Titik Kumpul</p>
-            <p class="text-[11px] text-caramel-600 -mt-3">@tikum.pangkep</p>
-            <button onclick="closeModal('modal-qr')" class="w-full bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold py-2.5 rounded-xl text-sm transition">
-                Tutup
-            </button>
-        </div>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <h1>Kedai Titik Kumpul</h1>
+        <p>Mode Kasir • Loyalty Card Digital</p>
+      </div>
+      <span id="connBadge" class="muted">Menghubungkan...</span>
     </div>
 
-    <!-- MODAL PENGATURAN -->
-    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-cream-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
-                <h3 class="font-serif text-lg font-bold text-espresso-900">Pengaturan Kedai</h3>
-                <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-lg hover:bg-cream-100 text-espresso-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-espresso-800 mb-1">Target Stempel per Hadiah</label>
-                    <input type="number" id="setting-target-stamps" min="3" max="20" class="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-espresso-800 mb-1">PIN Admin Kasir</label>
-                    <input type="text" id="setting-admin-pin" maxlength="8" class="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-caramel-500 text-sm font-mono">
-                </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-                <button onclick="saveSettings()" class="flex-1 bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Simpan Perubahan
-                </button>
-                <button onclick="closeModal('modal-settings')" class="flex-1 bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Batal
-                </button>
-            </div>
+    <section class="panel">
+      <div id="loginBox">
+        <h2 style="margin:0 0 10px;font-size:1rem;">Login PIN Kasir</h2>
+        <label for="staffPin">PIN Kasir</label>
+        <input id="staffPin" type="password" maxlength="8" placeholder="Default: 1234" />
+        <button id="btnLogin" class="btn" type="button">Masuk Shift</button>
+        <div id="loginStatus" class="status"></div>
+      </div>
+
+      <div id="workspace" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:1rem;">Daftar Member</h2>
+            <div id="sessionInfo" class="muted" style="font-size:0.78rem;"></div>
+          </div>
+          <button id="btnLock" class="btn secondary" type="button">Kunci</button>
         </div>
-    </div>
+        <input id="searchMember" type="search" placeholder="Cari nama atau nomor WA..." />
+        <div id="memberList"></div>
+      </div>
+    </section>
+  </div>
 
-    <!-- MODAL KONFIRMASI -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-cream-200 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-caramel-500/20 text-caramel-600 flex items-center justify-center mx-auto">
-                <i data-lucide="help-circle" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 id="confirm-title" class="font-bold text-espresso-900 text-base">Konfirmasi</h3>
-                <p id="confirm-message" class="text-xs text-espresso-600 mt-1">Apakah Anda yakin?</p>
-            </div>
-            <div class="flex gap-2 pt-1">
-                <button id="confirm-yes-btn" class="flex-1 bg-caramel-500 hover:bg-caramel-600 text-espresso-950 font-bold py-2.5 rounded-xl text-sm transition">
-                    Ya, Lanjutkan
-                </button>
-                <button onclick="closeModal('modal-confirm')" class="flex-1 bg-cream-200 hover:bg-cream-300 text-espresso-900 font-semibold py-2.5 rounded-xl text-sm transition">
-                    Batal
-                </button>
-            </div>
-        </div>
-    </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCUlMioz4unUhhuulWOhad3BKKmJEf5nJ4",
+      authDomain: "stemp-tikum.firebaseapp.com",
+      projectId: "stemp-tikum",
+      storageBucket: "stemp-tikum.firebasestorage.app",
+      messagingSenderId: "340519727087",
+      appId: "1:340519727087:web:fcbc0dccb0dbf1acd8d01a",
+      measurementId: "G-7WQDB0CKX5"
+    };
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tikum-loyalty-app';
-        const firebaseConfig =
-            typeof __firebase_config !== 'undefined' && __firebase_config
-                ? JSON.parse(__firebase_config)
-                : null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tikum-loyalty-app';
+    const SESSION_KEY = "tikum_kasir_shift_until";
+    const SHIFT_MS = 12 * 60 * 60 * 1000;
 
-        const app = firebaseConfig ? initializeApp(firebaseConfig) : null;
-        const db = app ? getFirestore(app) : null;
-        const auth = app ? getAuth(app) : null;
+    const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-        const ADMIN_SESSION_KEY = 'tikum_admin_session_v1';
-        const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 4;
+    const connBadge = document.getElementById("connBadge");
+    const loginBox = document.getElementById("loginBox");
+    const workspace = document.getElementById("workspace");
+    const loginStatus = document.getElementById("loginStatus");
+    const sessionInfo = document.getElementById("sessionInfo");
 
-        let currentUser = null;
-        let customersData = [];
-        let appSettings = { targetStamps: 10, adminPin: '1234' };
-        let isAdminLoggedIn = false;
-        let pendingConfirmAction = null;
+    let maxStamps = 10;
+    let adminPin = "1234";
+    let unsubMembers = null;
+    let allMembers = [];
 
-        function hasValidAdminSession() {
+    function toWaDigits(raw) {
+      let d = String(raw || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.startsWith("0")) d = "62" + d.slice(1);
+      return d;
+    }
+
+    function buildWaUrl(member) {
+      const phone = toWaDigits(member.phone || member.id);
+      if (!phone) return "#";
+      const stamps = Number(member.stamps || 0);
+      const name = member.name || "Kak";
+      const text = stamps >= maxStamps
+        ? `Halo ${name}, stempel Loyalty Card Kedai Titik Kumpul kamu sudah penuh (${stamps}/${maxStamps}). Silakan mampir untuk klaim kopi gratis ya!`
+        : `Halo ${name}, info Kedai Titik Kumpul: stempel kamu saat ini ${stamps}/${maxStamps} (kurang ${maxStamps - stamps} lagi untuk kopi gratis).`;
+      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    }
+
+    async function loadSettings() {
+      try {
+        const snap = await getDoc(doc(db, "artifacts", appId, "public", "data", "settings", "config"));
+        if (snap.exists()) {
+          const d = snap.data();
+          maxStamps = Number(d.targetStamps) || 10;
+          adminPin = String(d.adminPin || "1234");
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function bukaWorkspace(untilTs) {
+      loginBox.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      const jam = new Date(untilTs).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      sessionInfo.textContent = `Sesi aktif s.d. ${jam}`;
+      if (unsubMembers) unsubMembers();
+      unsubMembers = onSnapshot(
+        collection(db, "artifacts", appId, "public", "data", "customers"),
+        (snap) => {
+          allMembers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderMembers();
+        },
+        (err) => {
+          document.getElementById("memberList").innerHTML = `<p class="muted">Gagal memuat data: ${err.code || err.message}</p>`;
+        }
+      );
+    }
+
+    function kunciShift() {
+      if (unsubMembers) unsubMembers();
+      localStorage.removeItem(SESSION_KEY);
+      workspace.classList.add("hidden");
+      loginBox.classList.remove("hidden");
+    }
+
+    signInAnonymously(auth).catch((err) => {
+      connBadge.textContent = "Auth Gagal";
+      loginStatus.textContent = `Auth anonim gagal (${err.code || err.message}).`;
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { connBadge.textContent = "Terkunci"; return; }
+      connBadge.textContent = "Cloud Terhubung";
+      await loadSettings();
+      const until = Number(localStorage.getItem(SESSION_KEY) || 0);
+      if (Date.now() < until) bukaWorkspace(until);
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const pin = document.getElementById("staffPin").value.trim();
+      await loadSettings();
+      if (pin !== adminPin) { loginStatus.textContent = "PIN Kasir salah."; return; }
+      if (!auth.currentUser) {
+        try { await signInAnonymously(auth); }
+        catch (err) { loginStatus.textContent = `Gagal masuk anonim (${err.code || "error"}).`; return; }
+      }
+      const until = Date.now() + SHIFT_MS;
+      localStorage.setItem(SESSION_KEY, String(until));
+      loginStatus.textContent = "";
+      document.getElementById("staffPin").value = "";
+      bukaWorkspace(until);
+    });
+
+    document.getElementById("btnLock").addEventListener("click", () => kunciShift());
+    document.getElementById("searchMember").addEventListener("input", renderMembers);
+
+    function renderMembers() {
+      const q = document.getElementById("searchMember").value.trim().toLowerCase();
+      const list = document.getElementById("memberList");
+      const filtered = allMembers.filter((m) =>
+        m.archived !== true && ((m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q))
+      );
+      if (!filtered.length) { list.innerHTML = `<p class="muted">Belum ada member aktif.</p>`; return; }
+      list.innerHTML = "";
+      filtered.forEach((m) => {
+        const stamps = Number(m.stamps || 0);
+        const waDigits = toWaDigits(m.phone || m.id);
+        const waUrl = buildWaUrl(m);
+        const div = document.createElement("div");
+        div.className = "member-item";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${m.name || "-"}</strong><div class="muted">${m.phone || m.id} • Klaim: ${m.totalRedeemed || 0}x</div></div>
+            <strong style="color:var(--gold);">${stamps}/${maxStamps}</strong>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn ok" data-act="plus">+1 Stempel</button>
+            <button class="btn secondary" data-act="minus">-1</button>
+            <button class="btn warn" data-act="claim" ${stamps < maxStamps ? "disabled" : ""}>Klaim Gratis</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <a class="btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="btn secondary" href="tel:+${waDigits}">Telepon</a>
+            <button class="btn secondary" data-act="copy">Salin No.</button>
+          </div>`;
+        div.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ref = doc(db, "artifacts", appId, "public", "data", "customers", m.id);
+            const act = btn.dataset.act;
+            const now = Date.now();
+            const history = Array.isArray(m.history) ? [...m.history] : [];
             try {
-                const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !parsed.expiresAt || Date.now() > Number(parsed.expiresAt)) {
-                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-                    return false;
-                }
-                return true;
-            } catch {
-                return false;
-            }
-        }
-
-        function setAdminSession(active) {
-            isAdminLoggedIn = Boolean(active);
-            try {
-                if (active) {
-                    sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ expiresAt: Date.now() + ADMIN_SESSION_TTL_MS }));
-                } else {
-                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-                }
-            } catch {}
-        }
-
-        function syncAdminPanels() {
-            const allowed = isAdminLoggedIn && hasValidAdminSession();
-            document.getElementById('admin-pin-panel').classList.toggle('hidden', allowed);
-            document.getElementById('admin-dashboard-panel').classList.toggle('hidden', !allowed);
-        }
-
-        function normalizePhone(phone) {
-            return String(phone || '').replace(/[^0-9]/g, '');
-        }
-
-        function toWhatsAppPhone(phone) {
-            let digits = normalizePhone(phone);
-            if (!digits) return '';
-            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-            else if (digits.startsWith('8')) digits = '62' + digits;
-            return digits;
-        }
-
-        function saveLocalLoyaltyData() {
-            localStorage.setItem('tikum_loyalty_customers_v1', JSON.stringify(customersData));
-            localStorage.setItem('tikum_loyalty_settings_v1', JSON.stringify(appSettings));
-        }
-
-        function loadLocalLoyaltyData() {
-            try {
-                const savedCustomers = localStorage.getItem('tikum_loyalty_customers_v1');
-                const savedSettings = localStorage.getItem('tikum_loyalty_settings_v1');
-                if (savedCustomers) {
-                    const parsed = JSON.parse(savedCustomers);
-                    if (Array.isArray(parsed)) customersData = parsed;
-                }
-                if (savedSettings) {
-                    appSettings = { ...appSettings, ...JSON.parse(savedSettings) };
-                }
-            } catch (e) {
-                console.warn('Gagal memuat localStorage:', e);
-            }
-        }
-
-        function findCustomerIndex(phoneOrId) {
-            const norm = normalizePhone(phoneOrId);
-            return customersData.findIndex(
-                (c) => c.id === phoneOrId || c.phone === phoneOrId || normalizePhone(c.phone) === norm
-            );
-        }
-
-        window.showToast = function(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-espresso-900 text-cream-50 border-caramel-500',
-                error: 'bg-red-700 text-white border-red-400',
-                info: 'bg-caramel-500 text-espresso-950 border-espresso-900/20'
-            };
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-[-10px] opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-[-10px]', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-[-10px]');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        };
-
-        window.closeModal = function(id) {
-            document.getElementById(id).classList.add('hidden');
-        };
-
-        function showConfirm(title, message, onYes) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            pendingConfirmAction = onYes;
-            document.getElementById('modal-confirm').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-            closeModal('modal-confirm');
-            if (typeof pendingConfirmAction === 'function') {
-                const action = pendingConfirmAction;
-                pendingConfirmAction = null;
-                action();
-            }
+              if (act === "plus" && stamps < maxStamps) {
+                history.push({ type: "add", text: "Kasir menambahkan +1 stempel", time: now });
+                await updateDoc(ref, { stamps: stamps + 1, history, updatedAt: now });
+              } else if (act === "minus" && stamps > 0) {
+                history.push({ type: "minus", text: "Koreksi -1 stempel oleh kasir", time: now });
+                await updateDoc(ref, { stamps: stamps - 1, history, updatedAt: now });
+              } else if (act === "claim" && stamps >= maxStamps) {
+                history.push({ type: "redeem", text: "Klaim 1 Minuman Gratis (Semua Menu)", time: now });
+                await updateDoc(ref, { stamps: 0, totalRedeemed: Number(m.totalRedeemed || 0) + 1, history, updatedAt: now });
+              } else if (act === "copy") {
+                if (!waDigits) return;
+                try { await navigator.clipboard.writeText(waDigits); btn.textContent = "Tersalin"; setTimeout(() => { btn.textContent = "Salin No."; }, 1200); }
+                catch { alert(`Nomor: ${waDigits}`); }
+              }
+            } catch (err) { alert(`Aksi gagal: ${err.code || err.message}`); }
+          });
         });
-
-        window.verifyAdminPin = function() {
-            const input = document.getElementById('admin-pin-input').value.trim();
-            if (input === appSettings.adminPin) {
-                setAdminSession(true);
-                document.getElementById('admin-pin-input').value = '';
-                syncAdminPanels();
-                renderAdminDashboard();
-                showToast("Berhasil masuk Dashboard Kasir.", "success");
-            } else {
-                showToast("PIN Admin salah!", "error");
-            }
-        };
-
-        window.logoutAdmin = function() {
-            setAdminSession(false);
-            syncAdminPanels();
-            showToast("Dashboard kasir dikunci.", "info");
-        };
-
-        function renderAdminDashboard() {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const totalCustomers = customersData.length;
-            const totalActiveStamps = customersData.reduce((sum, c) => sum + (Number(c.stamps) || 0), 0);
-            const totalRedeemed = customersData.reduce((sum, c) => sum + (Number(c.totalRedeemed) || 0), 0);
-
-            document.getElementById('stat-total-customers').textContent = totalCustomers;
-            document.getElementById('stat-active-stamps').textContent = totalActiveStamps;
-            document.getElementById('stat-total-redeemed').textContent = totalRedeemed;
-            window.renderAdminCustomerList();
-        }
-
-        window.renderAdminCustomerList = function() {
-            const query = document.getElementById('admin-search-input').value.trim().toLowerCase();
-            const tbody = document.getElementById('admin-customer-table');
-            const emptyState = document.getElementById('admin-empty-state');
-            const target = appSettings.targetStamps;
-
-            const filtered = customersData.filter(c =>
-                (c.name || '').toLowerCase().includes(query) ||
-                (c.phone || '').includes(query)
-            );
-
-            tbody.innerHTML = '';
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            filtered.forEach(c => {
-                const stamps = Number(c.stamps) || 0;
-                const isFull = stamps >= target;
-                const pct = Math.min(100, Math.round((stamps / target) * 100));
-                const safeId = c.id || c.phone;
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-50/70 transition";
-                tr.innerHTML = `
-                    <td class="px-5 py-3.5">
-                        <div class="font-semibold text-espresso-900">${c.name}</div>
-                        <div class="text-xs text-espresso-600 font-mono">${c.phone}</div>
-                    </td>
-                    <td class="px-5 py-3.5">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="font-bold text-sm ${isFull ? 'text-caramel-600' : 'text-espresso-900'}">${stamps} / ${target}</span>
-                            ${isFull ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-caramel-500 text-espresso-950 rounded-full">Siap Klaim</span>' : ''}
-                        </div>
-                        <div class="w-24 sm:w-32 h-2 bg-cream-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-caramel-500 rounded-full transition-all" style="width: ${pct}%"></div>
-                        </div>
-                    </td>
-                    <td class="px-5 py-3.5 hidden sm:table-cell font-semibold text-espresso-800">
-                        ${c.totalRedeemed || 0}x
-                    </td>
-                    <td class="px-5 py-3.5 text-right">
-                        <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                            <button onclick="openCustomerWhatsApp('${safeId}', '${isFull ? 'reward' : 'status'}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1" title="Kirim pesan WhatsApp">
-                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
-                            </button>
-                            <button onclick="adminUpdateStamp('${safeId}', -1)" ${stamps <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-cream-200 hover:bg-cream-300 disabled:opacity-40 text-espresso-900 text-xs font-bold transition" title="Kurangi 1 stempel">
-                                -1
-                            </button>
-                            <button onclick="adminUpdateStamp('${safeId}', 1)" class="px-3 py-1.5 rounded-lg bg-espresso-900 hover:bg-espresso-800 text-cream-50 text-xs font-bold shadow-sm transition flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Stamp
-                            </button>
-                            ${isFull ? `
-                            <button onclick="adminRedeemReward('${safeId}')" class="px-3 py-1.5 rounded-lg bg-caramel-500 hover:bg-caramel-600 text-espresso-950 text-xs font-bold shadow-sm transition flex items-center gap-1">
-                                <i data-lucide="gift" class="w-3.5 h-3.5"></i> Redeem
-                            </button>` : ''}
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-            lucide.createIcons();
-        };
-
-        window.openCustomerWhatsApp = function(phoneId, mode = 'status') {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const idx = findCustomerIndex(phoneId);
-            if (idx === -1) return;
-            const c = customersData[idx];
-            const waPhone = toWhatsAppPhone(c.phone || c.id);
-            if (!waPhone) {
-                showToast("Nomor WhatsApp pelanggan belum valid.", "error");
-                return;
-            }
-            const stamps = Number(c.stamps) || 0;
-            const target = Number(appSettings.targetStamps) || 10;
-            const text =
-                mode === 'reward'
-                    ? `Halo ${c.name}, stempel Anda di Kedai Titik Kumpul sudah penuh (${stamps}/${target}). Silakan klaim 1 minuman gratis Anda!`
-                    : `Halo ${c.name}, update kartu loyalitas Kedai Titik Kumpul: stempel Anda saat ini ${stamps}/${target} (total reward: ${c.totalRedeemed || 0}x).`;
-            window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        };
-
-        window.adminUpdateStamp = function(phoneId, delta) {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const idx = findCustomerIndex(phoneId);
-            if (idx === -1) return;
-            const customer = customersData[idx];
-            const actionLabel = delta > 0 ? 'Tambah +1 Stempel' : 'Kurangi -1 Stempel';
-
-            showConfirm(actionLabel, `${actionLabel} untuk ${customer.name} (${customer.phone})?`, async () => {
-                const newStamps = Math.max(0, (Number(customer.stamps) || 0) + delta);
-                const now = Date.now();
-                const newHistory = [
-                    ...(Array.isArray(customer.history) ? customer.history : []),
-                    {
-                        type: delta > 0 ? 'add' : 'minus',
-                        text: delta > 0 ? 'Kasir menambahkan +1 stempel' : 'Koreksi -1 stempel oleh kasir',
-                        time: now
-                    }
-                ];
-                customersData[idx] = { ...customer, stamps: newStamps, history: newHistory, updatedAt: now };
-                saveLocalLoyaltyData();
-                renderAdminDashboard();
-
-                if (db && currentUser) {
-                    try {
-                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'customers', customer.id || phoneId);
-                        await updateDoc(ref, { stamps: newStamps, history: newHistory, updatedAt: now });
-                    } catch (err) {
-                        console.warn('Fallback localStorage saat update stempel:', err);
-                    }
-                }
-                showToast(`Stempel ${customer.name} diperbarui (${newStamps}).`, "success");
-            });
-        };
-
-        window.adminRedeemReward = function(phoneId) {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const idx = findCustomerIndex(phoneId);
-            if (idx === -1) return;
-            const customer = customersData[idx];
-
-            showConfirm("Klaim Hadiah Minuman Gratis", `Reset stempel ${customer.name} ke 0 dan catat 1 hadiah diklaim?`, async () => {
-                const now = Date.now();
-                const newRedeemed = (Number(customer.totalRedeemed) || 0) + 1;
-                const newHistory = [
-                    ...(Array.isArray(customer.history) ? customer.history : []),
-                    { type: 'redeem', text: 'Klaim 1 Minuman Gratis (Semua Menu)', time: now }
-                ];
-                customersData[idx] = { ...customer, stamps: 0, totalRedeemed: newRedeemed, history: newHistory, updatedAt: now };
-                saveLocalLoyaltyData();
-                renderAdminDashboard();
-
-                if (db && currentUser) {
-                    try {
-                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'customers', customer.id || phoneId);
-                        await updateDoc(ref, { stamps: 0, totalRedeemed: newRedeemed, history: newHistory, updatedAt: now });
-                    } catch (err) {
-                        console.warn('Fallback localStorage saat redeem:', err);
-                    }
-                }
-                showToast(`Hadiah diklaim oleh ${customer.name}!`, "success");
-            });
-        };
-
-        window.openQrModal = function() {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const container = document.getElementById('qrcode-container');
-            container.innerHTML = '';
-            const baseUrl = window.location.href.replace(/kasir\.html.*$/i, 'index.html');
-            new QRCode(container, {
-                text: `${baseUrl}?mode=register`,
-                width: 180,
-                height: 180,
-                colorDark: "#271913",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
-            });
-            document.getElementById('modal-qr').classList.remove('hidden');
-            lucide.createIcons();
-        };
-
-        window.openSettingsModal = function() {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            document.getElementById('setting-target-stamps').value = appSettings.targetStamps;
-            document.getElementById('setting-admin-pin').value = appSettings.adminPin;
-            document.getElementById('modal-settings').classList.remove('hidden');
-        };
-
-        window.saveSettings = async function() {
-            if (!isAdminLoggedIn || !hasValidAdminSession()) {
-                syncAdminPanels();
-                return;
-            }
-            const targetVal = Number(document.getElementById('setting-target-stamps').value);
-            const pinVal = document.getElementById('setting-admin-pin').value.trim();
-
-            if (targetVal < 3 || targetVal > 20 || pinVal.length < 4) {
-                showToast("Target minimal 3-20 dan PIN minimal 4 karakter.", "error");
-                return;
-            }
-            appSettings = { targetStamps: targetVal, adminPin: pinVal };
-            saveLocalLoyaltyData();
-            renderAdminDashboard();
-
-            if (db && currentUser) {
-                try {
-                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-                    await setDoc(settingsRef, { targetStamps: targetVal, adminPin: pinVal });
-                } catch (err) {
-                    console.warn('Fallback localStorage saat simpan pengaturan:', err);
-                }
-            }
-            closeModal('modal-settings');
-            showToast("Pengaturan kedai disimpan.", "success");
-        };
-
-        function setupRealtimeListeners() {
-            if (!db || !currentUser) return;
-            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-            onSnapshot(settingsRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    appSettings.targetStamps = Number(data.targetStamps) || 10;
-                    appSettings.adminPin = String(data.adminPin || '1234');
-                }
-                if (isAdminLoggedIn && hasValidAdminSession()) renderAdminDashboard();
-            }, console.error);
-
-            const customersRef = collection(db, 'artifacts', appId, 'public', 'data', 'customers');
-            onSnapshot(customersRef, (snapshot) => {
-                const remoteCustomers = [];
-                snapshot.forEach((docSnap) => remoteCustomers.push({ id: docSnap.id, ...docSnap.data() }));
-                remoteCustomers.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                if (remoteCustomers.length > 0 || customersData.length === 0) {
-                    customersData = remoteCustomers;
-                    saveLocalLoyaltyData();
-                }
-                if (isAdminLoggedIn && hasValidAdminSession()) renderAdminDashboard();
-            }, console.error);
-        }
-
-        async function initApp() {
-            loadLocalLoyaltyData();
-            isAdminLoggedIn = hasValidAdminSession();
-            syncAdminPanels();
-
-            try {
-                if (db && auth) {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    currentUser = auth.currentUser;
-                    if (currentUser) setupRealtimeListeners();
-                }
-            } catch (err) {
-                console.warn('Mode lokal aktif:', err);
-            } finally {
-                if (isAdminLoggedIn) renderAdminDashboard();
-                lucide.createIcons();
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+        list.appendChild(div);
+      });
+    }
+  </script>
 </body>
 </html>
-Menampilkan kasir.html.
