@@ -1,8 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { APP_CONFIG } from "./config.js";
 
-const MANUAL_FIREBASE_CONFIG = {
+const FALLBACK_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCUlMIoz4unUhhuulWOhad3BKKmJEf5nJ4",
   authDomain: "stemp-tikum.firebaseapp.com",
   projectId: "stemp-tikum",
@@ -12,7 +13,11 @@ const MANUAL_FIREBASE_CONFIG = {
   measurementId: "G-7WQDB0CKX5"
 };
 
-export const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+const activeConfig = APP_CONFIG?.firebase?.apiKey
+  ? APP_CONFIG.firebase
+  : FALLBACK_FIREBASE_CONFIG;
+
+export const app = initializeApp(activeConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
