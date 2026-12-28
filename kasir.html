@@ -505,7 +505,7 @@
                 <label for="pos-discount" class="text-[#6B5B50]">Diskon (Rp)</label>
                 <input id="pos-discount" type="number" min="0" step="500" value="0" class="w-28 rounded-lg border border-[#D4CBB8] px-2.5 py-1 text-right text-sm" />
               </div>
-              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total Bayar</span><span id="pos-total">Rp0</strong></div>
+              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total Bayar</span><span id="pos-total">Rp0</span></div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -638,7 +638,7 @@
       increment
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const CARD_PORTAL_URL = "https://titikkumpulcoffee-afk.github.io/loyaltycard.tikum/index.html";
+    const CARD_PORTAL_URL = "https://nasargante-afk.github.io/loyaltycard.tikum/index.html";
     const SESSION_KEY = "tikum_kasir_session_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CASHIER_PIN = "1234";
@@ -788,6 +788,10 @@
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const currentMonthStr = () => new Date().toISOString().slice(0, 7);
 
+    function makeStampTxId() {
+      return "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
     function showToast(msg) {
       statusToast.textContent = msg;
       clearTimeout(toastTimer);
@@ -832,6 +836,23 @@
       );
     }
 
+    function makeEmptyRow(colSpan, text) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = colSpan;
+      td.className = "px-4 py-6 text-center text-xs text-[#7A6B60]";
+      td.textContent = text;
+      tr.appendChild(td);
+      return tr;
+    }
+
+    function makeCell(text, className = "px-4 py-3") {
+      const td = document.createElement("td");
+      td.className = className;
+      td.textContent = text;
+      return td;
+    }
+
     function renderStats() {
       statMembers.textContent = String(members.length);
       const totalStamps = members.reduce((sum, m) => sum + Number(m.stamps || 0), 0);
@@ -853,13 +874,7 @@
       memberTbody.replaceChildren();
 
       if (!filtered.length) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 4;
-        td.className = "px-4 py-8 text-center text-xs text-[#7A6B60]";
-        td.textContent = q ? "Member tidak ditemukan." : "Belum ada member terdaftar.";
-        tr.appendChild(td);
-        memberTbody.appendChild(tr);
+        memberTbody.appendChild(makeEmptyRow(4, q ? "Member tidak ditemukan." : "Belum ada member terdaftar."));
         return;
       }
 
@@ -891,9 +906,7 @@
         badge.textContent = String(stamps) + " / " + String(maxStamps);
         tdStamps.appendChild(badge);
 
-        const tdClaims = document.createElement("td");
-        tdClaims.className = "px-4 py-3 font-medium";
-        tdClaims.textContent = String(claims) + "x";
+        const tdClaims = makeCell(String(claims) + "x", "px-4 py-3 font-medium");
 
         const tdActions = document.createElement("td");
         tdActions.className = "px-4 py-3";
@@ -998,38 +1011,45 @@
       const recapList = [...recap.values()].sort((a, b) => a.name.localeCompare(b.name, "id"));
       payrollTbody.replaceChildren();
       if (!recapList.length) {
-        payrollTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada rekap bulan ini.</td></tr>`;
+        payrollTbody.appendChild(makeEmptyRow(6, "Belum ada rekap bulan ini."));
       } else {
         for (const r of recapList) {
           const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td class="px-4 py-3 font-semibold">${r.name}</td>
-            <td class="px-4 py-3">${r.pagi}</td>
-            <td class="px-4 py-3">${r.sore}</td>
-            <td class="px-4 py-3">${r.long}</td>
-            <td class="px-4 py-3">${r.totalShift}</td>
-            <td class="px-4 py-3 text-right font-bold">${fmtRp(r.totalSalary)}</td>
-          `;
+          tr.append(
+            makeCell(r.name, "px-4 py-3 font-semibold"),
+            makeCell(String(r.pagi)),
+            makeCell(String(r.sore)),
+            makeCell(String(r.long)),
+            makeCell(String(r.totalShift)),
+            makeCell(fmtRp(r.totalSalary), "px-4 py-3 text-right font-bold")
+          );
           payrollTbody.appendChild(tr);
         }
       }
 
       attendanceTbody.replaceChildren();
       if (!attendanceRows.length) {
-        attendanceTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada log absen.</td></tr>`;
+        attendanceTbody.appendChild(makeEmptyRow(6, "Belum ada log absen."));
       } else {
         for (const r of attendanceRows) {
           const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td class="px-4 py-3">${r.shiftDate || "-"}</td>
-            <td class="px-4 py-3 font-medium">${r.employeeName || "-"}</td>
-            <td class="px-4 py-3">${SHIFT_LABELS[r.shiftType] || r.shiftType}</td>
-            <td class="px-4 py-3">${fmtRp(r.salaryAmount)}</td>
-            <td class="px-4 py-3 text-xs text-[#6B5B50]">${r.notes || "-"}</td>
-            <td class="px-4 py-3 text-right">
-              <button type="button" data-del-att="${r.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold">Hapus</button>
-            </td>
-          `;
+          const tdAct = document.createElement("td");
+          tdAct.className = "px-4 py-3 text-right";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.dataset.delAtt = r.id;
+          btnDel.className = "px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold";
+          btnDel.textContent = "Hapus";
+          tdAct.appendChild(btnDel);
+
+          tr.append(
+            makeCell(r.shiftDate || "-"),
+            makeCell(r.employeeName || "-", "px-4 py-3 font-medium"),
+            makeCell(SHIFT_LABELS[r.shiftType] || r.shiftType),
+            makeCell(fmtRp(r.salaryAmount)),
+            makeCell(r.notes || "-", "px-4 py-3 text-xs text-[#6B5B50]"),
+            tdAct
+          );
           attendanceTbody.appendChild(tr);
         }
       }
@@ -1073,32 +1093,48 @@
         sumNet += Number(r.netAmount || 0);
       }
 
-      repSummaryBar.innerHTML = `
-        <span>Total Pcs: <strong>${sumPcs}</strong></span>
-        <span>Tunai: <strong>${fmtRp(sumCash)}</strong></span>
-        <span>Non-Tunai: <strong>${fmtRp(sumNonCash)}</strong></span>
-        <span>Pengeluaran: <strong>${fmtRp(sumExp)}</strong></span>
-        <span>Saldo Bersih: <strong>${fmtRp(sumNet)}</strong></span>
-      `;
+      repSummaryBar.replaceChildren();
+      const summaryItems = [
+        ["Total Pcs: ", String(sumPcs)],
+        ["Tunai: ", fmtRp(sumCash)],
+        ["Non-Tunai: ", fmtRp(sumNonCash)],
+        ["Pengeluaran: ", fmtRp(sumExp)],
+        ["Saldo Bersih: ", fmtRp(sumNet)]
+      ];
+      for (const [label, val] of summaryItems) {
+        const span = document.createElement("span");
+        span.textContent = label;
+        const strong = document.createElement("strong");
+        strong.textContent = val;
+        span.appendChild(strong);
+        repSummaryBar.appendChild(span);
+      }
 
       reportsTbody.replaceChildren();
       if (!reportRows.length) {
-        reportsTbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada laporan bulan ini.</td></tr>`;
+        reportsTbody.appendChild(makeEmptyRow(8, "Belum ada laporan bulan ini."));
       } else {
         for (const r of reportRows) {
           const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td class="px-4 py-3">${r.reportDate || "-"}</td>
-            <td class="px-4 py-3 font-medium">${r.reporterName || "-"}</td>
-            <td class="px-4 py-3">${Number(r.unitsSold || 0)}</td>
-            <td class="px-4 py-3">${fmtRp(r.cashAmount)}</td>
-            <td class="px-4 py-3">${fmtRp(r.nonCashAmount)}</td>
-            <td class="px-4 py-3">${fmtRp(r.expenseAmount)}</td>
-            <td class="px-4 py-3 text-right font-bold">${fmtRp(r.netAmount)}</td>
-            <td class="px-4 py-3 text-right">
-              <button type="button" data-del-rep="${r.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold">Hapus</button>
-            </td>
-          `;
+          const tdAct = document.createElement("td");
+          tdAct.className = "px-4 py-3 text-right";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.dataset.delRep = r.id;
+          btnDel.className = "px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold";
+          btnDel.textContent = "Hapus";
+          tdAct.appendChild(btnDel);
+
+          tr.append(
+            makeCell(r.reportDate || "-"),
+            makeCell(r.reporterName || "-", "px-4 py-3 font-medium"),
+            makeCell(String(Number(r.unitsSold || 0))),
+            makeCell(fmtRp(r.cashAmount)),
+            makeCell(fmtRp(r.nonCashAmount)),
+            makeCell(fmtRp(r.expenseAmount)),
+            makeCell(fmtRp(r.netAmount), "px-4 py-3 text-right font-bold"),
+            tdAct
+          );
           reportsTbody.appendChild(tr);
         }
       }
@@ -1133,42 +1169,72 @@
         if (r.paymentMethod === "cash") cash += Number(r.total || 0);
         else nonCash += Number(r.total || 0);
       }
-      posSummaryBar.innerHTML = `
-        <span>Transaksi: <strong>${posRows.length}</strong></span>
-        <span>Total Pcs: <strong>${pcs}</strong></span>
-        <span>Tunai: <strong>${fmtRp(cash)}</strong></span>
-        <span>Non-Tunai: <strong>${fmtRp(nonCash)}</strong></span>
-      `;
-      posTbody.innerHTML =
-        posRows
-          .map((r) => {
-            const timeStr = r.createdAt?.toDate
-              ? r.createdAt.toDate().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-              : "-";
-            const itemSummary = (r.items || []).map((c) => `${c.qty}x ${c.name}`).join(", ");
-            return `
-              <tr>
-                <td class="px-4 py-3 text-xs">${timeStr}</td>
-                <td class="px-4 py-3 text-xs">${itemSummary || "-"}</td>
-                <td class="px-4 py-3 text-xs uppercase">${r.paymentMethod || "-"}</td>
-                <td class="px-4 py-3 text-xs">${r.memberPhone || "-"}</td>
-                <td class="px-4 py-3 text-right font-bold">${fmtRp(r.total)}</td>
-                <td class="px-4 py-3 text-right">
-                  <button type="button" data-del-pos="${r.id}" class="px-2 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
-                </td>
-              </tr>`;
-          })
-          .join("") || `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada transaksi di tanggal ini.</td></tr>`;
+
+      posSummaryBar.replaceChildren();
+      for (const [label, val] of [
+        ["Transaksi: ", String(posRows.length)],
+        ["Total Pcs: ", String(pcs)],
+        ["Tunai: ", fmtRp(cash)],
+        ["Non-Tunai: ", fmtRp(nonCash)]
+      ]) {
+        const span = document.createElement("span");
+        span.textContent = label;
+        const strong = document.createElement("strong");
+        strong.textContent = val;
+        span.appendChild(strong);
+        posSummaryBar.appendChild(span);
+      }
+
+      posTbody.replaceChildren();
+      if (!posRows.length) {
+        posTbody.appendChild(makeEmptyRow(6, "Belum ada transaksi di tanggal ini."));
+        return;
+      }
+
+      for (const r of posRows) {
+        const timeStr = r.createdAt?.toDate
+          ? r.createdAt.toDate().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+          : "-";
+        const itemSummary = (r.items || []).map((c) => `${c.qty}x ${c.name}`).join(", ");
+        const tr = document.createElement("tr");
+
+        const tdAct = document.createElement("td");
+        tdAct.className = "px-4 py-3 text-right";
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.dataset.delPos = r.id;
+        btnDel.className = "px-2 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold";
+        btnDel.textContent = "Hapus";
+        tdAct.appendChild(btnDel);
+
+        tr.append(
+          makeCell(timeStr, "px-4 py-3 text-xs"),
+          makeCell(itemSummary || "-", "px-4 py-3 text-xs"),
+          makeCell(String(r.paymentMethod || "-").toUpperCase(), "px-4 py-3 text-xs"),
+          makeCell(r.memberPhone || "-", "px-4 py-3 text-xs"),
+          makeCell(fmtRp(r.total), "px-4 py-3 text-right font-bold"),
+          tdAct
+        );
+        posTbody.appendChild(tr);
+      }
     }
 
     function renderPosMenu() {
-      posMenuGrid.innerHTML = POS_MENU.map(
-        (item, idx) => `
-          <button type="button" data-menu-idx="${idx}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
-            <div class="text-xs font-bold text-[#2B1E18]">${item.name}</div>
-            <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(item.price)}</div>
-          </button>`
-      ).join("");
+      posMenuGrid.replaceChildren();
+      POS_MENU.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.menuIdx = String(idx);
+        btn.className = "text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition";
+        const title = document.createElement("div");
+        title.className = "text-xs font-bold text-[#2B1E18]";
+        title.textContent = item.name;
+        const price = document.createElement("div");
+        price.className = "text-xs text-[#5C4033] mt-0.5";
+        price.textContent = fmtRp(item.price);
+        btn.append(title, price);
+        posMenuGrid.appendChild(btn);
+      });
     }
 
     function calcTotals() {
@@ -1182,23 +1248,45 @@
     }
 
     function renderCart() {
-      posCartList.innerHTML = cart.length
-        ? cart
-            .map(
-              (c, i) => `
-                <div class="py-2 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="font-semibold text-xs">${c.name}</div>
-                    <div class="text-[11px] text-[#6B5B50]">${fmtRp(c.price)} x ${c.qty}</div>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <button type="button" data-cart-dec="${i}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold">-</button>
-                    <button type="button" data-cart-inc="${i}" class="px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold">+</button>
-                  </div>
-                </div>`
-            )
-            .join("")
-        : `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang masih kosong.</p>`;
+      posCartList.replaceChildren();
+      if (!cart.length) {
+        const p = document.createElement("p");
+        p.className = "py-6 text-center text-xs text-[#7A6B60]";
+        p.textContent = "Keranjang masih kosong.";
+        posCartList.appendChild(p);
+      } else {
+        cart.forEach((c, i) => {
+          const row = document.createElement("div");
+          row.className = "py-2 flex items-center justify-between gap-2";
+
+          const info = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "font-semibold text-xs";
+          name.textContent = c.name;
+          const sub = document.createElement("div");
+          sub.className = "text-[11px] text-[#6B5B50]";
+          sub.textContent = `${fmtRp(c.price)} x ${c.qty}`;
+          info.append(name, sub);
+
+          const btns = document.createElement("div");
+          btns.className = "flex items-center gap-1";
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.dataset.cartDec = String(i);
+          dec.className = "px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold";
+          dec.textContent = "-";
+          const inc = document.createElement("button");
+          inc.type = "button";
+          inc.dataset.cartInc = String(i);
+          inc.className = "px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold";
+          inc.textContent = "+";
+          btns.append(dec, inc);
+
+          row.append(info, btns);
+          posCartList.appendChild(row);
+        });
+      }
+
       const t = calcTotals();
       posSubtotalEl.textContent = fmtRp(t.subtotal);
       posTotalEl.textContent = fmtRp(t.total);
@@ -1241,9 +1329,18 @@
     function openReceiptModal(trx) {
       lastReceipt = trx;
       document.getElementById("rc-meta").textContent = `${trx.txDate} • ${trx.methodLabel}`;
-      document.getElementById("rc-items").innerHTML = trx.items
-        .map((c) => `<div class="flex justify-between"><span>${c.qty}x ${c.name}</span><span>${fmtRp(c.qty * c.price)}</span></div>`)
-        .join("");
+      const rcItems = document.getElementById("rc-items");
+      rcItems.replaceChildren();
+      for (const c of trx.items || []) {
+        const line = document.createElement("div");
+        line.className = "flex justify-between";
+        const s1 = document.createElement("span");
+        s1.textContent = `${c.qty}x ${c.name}`;
+        const s2 = document.createElement("span");
+        s2.textContent = fmtRp(c.qty * c.price);
+        line.append(s1, s2);
+        rcItems.appendChild(line);
+      }
       document.getElementById("rc-subtotal").textContent = fmtRp(trx.subtotal);
       document.getElementById("rc-discount").textContent = fmtRp(trx.discount);
       document.getElementById("rc-total").textContent = fmtRp(trx.total);
@@ -1471,17 +1568,34 @@
       }
 
       if (action === "plus") {
-        await updateDoc(ref, { stamps: increment(1), updatedAt: serverTimestamp() });
+        const txId = makeStampTxId();
+        await updateDoc(ref, {
+          stamps: increment(1),
+          lastTxId: txId,
+          lastAddedStamps: 1,
+          updatedAt: serverTimestamp()
+        });
         await writeLog(id, "STAMP_ADD", "+1 stempel oleh kasir");
         showToast("+1 stempel untuk " + (member.name || id));
       } else if (action === "minus") {
         const nextStamps = Math.max(0, Number(member.stamps || 0) - 1);
-        await updateDoc(ref, { stamps: nextStamps, updatedAt: serverTimestamp() });
+        await updateDoc(ref, {
+          stamps: nextStamps,
+          lastTxId: makeStampTxId(),
+          lastAddedStamps: 0,
+          updatedAt: serverTimestamp()
+        });
         await writeLog(id, "STAMP_SUB", "-1 stempel oleh kasir");
         showToast("-1 stempel untuk " + (member.name || id));
       } else if (action === "claim") {
         if (Number(member.stamps || 0) < maxStamps) return;
-        await updateDoc(ref, { stamps: 0, claims: increment(1), updatedAt: serverTimestamp() });
+        await updateDoc(ref, {
+          stamps: 0,
+          claims: increment(1),
+          lastTxId: makeStampTxId(),
+          lastAddedStamps: 0,
+          updatedAt: serverTimestamp()
+        });
         await writeLog(id, "CLAIM", "Klaim reward (" + String(maxStamps) + " stempel)");
         showToast("Reward diklaim untuk " + (member.name || id));
       }
@@ -1675,7 +1789,13 @@
       let receiptMember = member;
       if (member && posAutoStamp.checked && t.total >= MIN_STAMP_AMOUNT) {
         const memberId = member.id;
-        await updateDoc(doc(db, "customers", memberId), { stamps: increment(1), updatedAt: serverTimestamp() });
+        const txId = makeStampTxId();
+        await updateDoc(doc(db, "customers", memberId), {
+          stamps: increment(1),
+          lastTxId: txId,
+          lastAddedStamps: 1,
+          updatedAt: serverTimestamp()
+        });
         await writeLog(memberId, "STAMP_ADD", `+1 stempel otomatis dari POS (${fmtRp(t.total)})`);
         const nextStamps = Number(member.stamps || 0) + 1;
         receiptMember = { ...member, stamps: nextStamps };
@@ -1683,11 +1803,7 @@
       }
 
       const methodLabel = method === "cash" ? "Tunai" : method === "qris" ? "QRIS" : "Transfer";
-      openReceiptModal({ ...payload, methodLabel, stampNote });
-
-      if (receiptMember) {
-        // Tombol Kirim WA sudah aktif di modal; buka langsung jika kasir mau
-      }
+      openReceiptModal({ ...payload, methodLabel, stampNote, memberRef: receiptMember });
 
       cart = [];
       posDiscount.value = "0";
@@ -1698,7 +1814,7 @@
     });
 
     posTbody.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-del-pos]");
+      const btn = e.target.closest("button[data-del-pos]");
       if (!btn || !confirm("Hapus transaksi POS ini?")) return;
       await deleteDoc(doc(db, "pos_transactions", btn.dataset.delPos));
       showToast("Transaksi dihapus.");
