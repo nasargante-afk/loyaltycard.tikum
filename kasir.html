@@ -622,6 +622,7 @@
 
   <script type="module">
     import { ensureAuth, db } from "./js/firebase.js";
+    import { APP_CONFIG } from "./js/config.js";
     import { openCustomerWhatsApp, normalizeWaPhone } from "./js/wa-share.js";
     import {
       collection,
@@ -638,24 +639,26 @@
       increment
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const CARD_PORTAL_URL = "https://nasargante-afk.github.io/loyaltycard.tikum/index.html";
-    const SESSION_KEY = "tikum_kasir_session_v1";
-    const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-    const CASHIER_PIN = "1234";
-    const OUTLET_ID = "tikum-main";
+    const CARD_PORTAL_URL = APP_CONFIG?.brand?.portalUrl || "https://nasargante-afk.github.io/loyaltycard.tikum/index.html";
+    const SESSION_KEY = APP_CONFIG?.auth?.sessionKey || "tikum_kasir_session_v1";
+    const SESSION_TTL_MS = Number(APP_CONFIG?.auth?.sessionTtlMs || 24 * 60 * 60 * 1000);
+    const CASHIER_PIN = String(APP_CONFIG?.auth?.cashierPin || "1234");
+    const OUTLET_ID = APP_CONFIG?.brand?.outletId || "tikum-main";
 
-    const SHIFT_RATES = { pagi: 30000, sore: 30000, long: 60000 };
-    const SHIFT_LABELS = { pagi: "Shift Pagi", sore: "Shift Sore", long: "Long Shift" };
+    const SHIFT_RATES = APP_CONFIG?.payroll?.shiftRates || { pagi: 30000, sore: 30000, long: 60000 };
+    const SHIFT_LABELS = APP_CONFIG?.payroll?.shiftLabels || { pagi: "Shift Pagi", sore: "Shift Sore", long: "Long Shift" };
 
-    const POS_MENU = [
-      { name: "Kopi Susu Tikum", price: 15000 },
-      { name: "Americano", price: 12000 },
-      { name: "Aren Latte", price: 18000 },
-      { name: "Manual Brew", price: 20000 },
-      { name: "Matcha Latte", price: 20000 },
-      { name: "Snack / Roti", price: 10000 }
-    ];
-    const MIN_STAMP_AMOUNT = 15000;
+    const POS_MENU = Array.isArray(APP_CONFIG?.posMenu) && APP_CONFIG.posMenu.length
+      ? APP_CONFIG.posMenu
+      : [
+          { name: "Kopi Susu Tikum", price: 15000 },
+          { name: "Americano", price: 12000 },
+          { name: "Aren Latte", price: 18000 },
+          { name: "Manual Brew", price: 20000 },
+          { name: "Matcha Latte", price: 20000 },
+          { name: "Snack / Roti", price: 10000 }
+        ];
+    const MIN_STAMP_AMOUNT = Number(APP_CONFIG?.loyalty?.minStampAmount || 15000);
 
     const installKasirBtn = document.getElementById("install-kasir-btn");
     let deferredInstallPrompt = null;
@@ -769,7 +772,7 @@
     const rcCloseBtn = document.getElementById("rc-close-btn");
 
     let members = [];
-    let maxStamps = 10;
+    let maxStamps = Number(APP_CONFIG?.loyalty?.defaultMaxStamps || 10);
     let unsubMembers = null;
     let unsubSettings = null;
     let unsubAttendance = null;
@@ -1294,9 +1297,11 @@
     }
 
     function buildReceiptWaText(trx, member) {
+      const receiptTitle = APP_CONFIG?.brand?.receiptTitle || "KOPI TITIK KUMPUL";
+      const handle = APP_CONFIG?.brand?.handle || "@tikum.pangkep";
       const lines = [
-        "*STRUK — KOPI TITIK KUMPUL*",
-        "@tikum.pangkep",
+        `*STRUK — ${receiptTitle}*`,
+        handle,
         `Tanggal: ${trx.txDate}`,
         `Metode: ${trx.methodLabel}`,
         "------------------------",
@@ -1870,6 +1875,39 @@
       qrModal.classList.remove("flex");
     });
 
+    function applyBrandConfig() {
+      const brand = APP_CONFIG?.brand || {};
+      const theme = APP_CONFIG?.theme || {};
+      if (brand.name) {
+        document.title = `Kasir — ${brand.name}`;
+        const gateTitle = document.querySelector("#pin-gate h1");
+        if (gateTitle) gateTitle.textContent = `Akses Kasir ${brand.name}`;
+        const headerTitle = document.querySelector("#kasir-app header h1");
+        if (headerTitle) headerTitle.textContent = `Dashboard Kasir — ${brand.name}`;
+      }
+      if (brand.shortName) {
+        const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (appleTitle) appleTitle.content = brand.shortName;
+      }
+      if (theme.themeColor) {
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.content = theme.themeColor;
+      }
+      const headerSub = document.querySelector("#kasir-app header p");
+      if (headerSub && brand.handle) {
+        headerSub.textContent = `${brand.handle} • POS, stempel, absen & gaji, serta laporan harian`;
+      }
+      const rcHeader = document.querySelector("#receipt-printable .text-center");
+      if (rcHeader) {
+        const lines = rcHeader.querySelectorAll("p");
+        if (lines[0] && brand.receiptTitle) lines[0].textContent = brand.receiptTitle;
+        if (lines[1] && brand.handle) lines[1].textContent = brand.handle;
+      }
+      maxStampsInput.value = String(maxStamps);
+      statMaxStamps.textContent = String(maxStamps);
+    }
+
+    applyBrandConfig();
     renderPosMenu();
     renderCart();
 
