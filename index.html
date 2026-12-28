@@ -95,6 +95,55 @@
       </div>
     </section>
 
+    <!-- Pengumuman Keuntungan Member (Muncul Saat Scan QR / Belum Terdaftar) -->
+    <section id="member-benefits-section" class="no-print hidden bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-bold tracking-wider uppercase text-[#5C4033] bg-[#F5F0E6] px-2.5 py-0.5 rounded-full">
+            Info Member Baru
+          </span>
+          <h2 id="benefits-title" class="text-lg font-bold text-[#2B1E18] mt-2">
+            Keuntungan Menjadi Member Loyalty Card Tikum
+          </h2>
+          <p id="benefits-subtitle" class="text-xs text-[#6B5B50] mt-1">
+            Nikmati stempel digital otomatis, pantau progres reward, dan akses kartu kapan saja tanpa takut hilang.
+          </p>
+        </div>
+      </div>
+
+      <ul id="benefits-list" class="space-y-2.5 text-xs sm:text-sm text-[#3D2B22]">
+        <li class="flex items-start gap-2.5 bg-[#FAF7F0] border border-[#EFEAE0] rounded-xl p-3">
+          <span class="font-bold text-[#5C4033]">1.</span>
+          <span>Kumpulkan stempel digital setiap transaksi yang memenuhi syarat dan pantau progresnya secara real-time.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-[#FAF7F0] border border-[#EFEAE0] rounded-xl p-3">
+          <span class="font-bold text-[#5C4033]">2.</span>
+          <span>Tukarkan reward setelah target stempel tercapai serta simpan atau bagikan kartu ke WhatsApp.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-[#FAF7F0] border border-[#EFEAE0] rounded-xl p-3">
+          <span class="font-bold text-[#5C4033]">3.</span>
+          <span>Riwayat member tersimpan aman di sistem outlet dan bisa dibuka ulang lewat QR pribadi.</span>
+        </li>
+      </ul>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          id="proceed-register-btn"
+          type="button"
+          class="flex-1 rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2.5 transition"
+        >
+          Lanjut ke Pendaftaran Member
+        </button>
+        <button
+          id="benefits-qr-btn"
+          type="button"
+          class="rounded-xl border border-[#5C4033] text-[#3D2B22] hover:bg-[#FAF7F0] text-sm font-semibold px-4 py-2.5 transition"
+        >
+          Lihat QR Outlet
+        </button>
+      </div>
+    </section>
+
     <!-- Form Cek / Daftar Nomor HP -->
     <section id="lookup-section" class="no-print bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-4">
       <div>
@@ -218,6 +267,12 @@
     const printOutletQrBtn = document.getElementById("print-outlet-qr-btn");
     const downloadOutletQrBtn = document.getElementById("download-outlet-qr-btn");
 
+    const memberBenefitsSection = document.getElementById("member-benefits-section");
+    const benefitsTitleEl = document.getElementById("benefits-title");
+    const benefitsSubtitleEl = document.getElementById("benefits-subtitle");
+    const benefitsListEl = document.getElementById("benefits-list");
+    const proceedRegisterBtn = document.getElementById("proceed-register-btn");
+    const benefitsQrBtn = document.getElementById("benefits-qr-btn");
     const lookupSection = document.getElementById("lookup-section");
     const lookupForm = document.getElementById("lookup-form");
     const phoneInput = document.getElementById("phone-input");
@@ -270,6 +325,35 @@
       return getPortalBaseUrl() + "?phone=" + encodeURIComponent(phoneId);
     }
 
+    function isQrScanEntry() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("qr") === "1" || params.get("scan") === "1" || params.get("register") === "1") {
+        return true;
+      }
+      if (window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        if (hashParams.get("qr") === "1" || hashParams.get("scan") === "1") return true;
+      }
+      return false;
+    }
+
+    function showBenefitsAnnouncement(prefillPhone = "") {
+      if (prefillPhone) phoneInput.value = prefillPhone;
+      outletQrPoster.classList.add("hidden");
+      cardSection.classList.add("hidden");
+      changePhoneBtn.classList.add("hidden");
+      lookupSection.classList.add("hidden");
+      memberBenefitsSection.classList.remove("hidden");
+    }
+
+    function showRegistrationForm(prefillPhone = "") {
+      if (prefillPhone) phoneInput.value = prefillPhone;
+      memberBenefitsSection.classList.add("hidden");
+      cardSection.classList.add("hidden");
+      lookupSection.classList.remove("hidden");
+      nameInput.focus();
+    }
+
     function extractPhoneFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const direct = params.get("phone") || params.get("card") || params.get("member") || "";
@@ -286,7 +370,7 @@
 
     async function renderOutletQr(force = false) {
       if (outletQrRendered && !force) return;
-      const portalUrl = getPortalBaseUrl();
+      const portalUrl = getOutletQrUrl();
       outletQrUrlEl.textContent = portalUrl;
 
       outletQrCanvas.classList.add("hidden");
@@ -395,6 +479,17 @@
         if (lookupBtn) lookupBtn.style.backgroundColor = theme.primary;
         if (shareWaBtn) shareWaBtn.style.backgroundColor = theme.primary;
         if (saveCardBtn) saveCardBtn.style.borderColor = theme.primary;
+      }
+
+      if (benefitsTitleEl) {
+        benefitsTitleEl.textContent = `Keuntungan Menjadi Member Loyalty Card ${brand.shortName || "Tikum"}`;
+      }
+      if (benefitsSubtitleEl) {
+        benefitsSubtitleEl.textContent = `Kumpulkan stempel digital di ${brandName}, pantau reward otomatis, dan akses kartu kapan saja.`;
+      }
+      if (benefitsListEl && benefitsListEl.children[1]) {
+        benefitsListEl.children[1].lastElementChild.textContent =
+          `Tukarkan reward setelah mencapai ${maxStamps} stempel serta simpan atau bagikan kartu ke WhatsApp.`;
       }
 
       stampProgressEl.textContent = `0 / ${maxStamps} stempel`;
@@ -521,6 +616,7 @@
       }
 
       outletQrPoster.classList.add("hidden");
+      memberBenefitsSection.classList.add("hidden");
       lookupSection.classList.add("hidden");
       cardSection.classList.remove("hidden");
       changePhoneBtn.classList.remove("hidden");
@@ -670,16 +766,39 @@
       if (!win) window.location.href = url;
     });
 
+    proceedRegisterBtn.addEventListener("click", () => {
+      showRegistrationForm(phoneInput.value);
+    });
+
+    benefitsQrBtn.addEventListener("click", async () => {
+      outletQrPoster.classList.toggle("hidden");
+      if (!outletQrPoster.classList.contains("hidden")) {
+        await renderOutletQr();
+      }
+    });
+
     const paramPhone = extractPhoneFromUrl();
     const savedPhone = digitsOnly(localStorage.getItem(STORAGE_PHONE_KEY) || "");
     const initialPhone = paramPhone || savedPhone;
+    const qrEntry = isQrScanEntry();
 
     if (initialPhone) {
-      subscribeMember(initialPhone).catch((err) => {
-        console.error(err);
-        lookupSection.classList.remove("hidden");
-        lookupStatus.textContent = "Gagal memuat kartu member.";
-      });
+      ensureAuth()
+        .then(async () => {
+          const snap = await getDoc(doc(db, "customers", initialPhone));
+          if (!snap.exists() && qrEntry) {
+            showBenefitsAnnouncement(initialPhone);
+            return;
+          }
+          await subscribeMember(initialPhone);
+        })
+        .catch((err) => {
+          console.error(err);
+          lookupSection.classList.remove("hidden");
+          lookupStatus.textContent = "Gagal memuat kartu member.";
+        });
+    } else {
+      showBenefitsAnnouncement("");
     }
   </script>
 </body>
