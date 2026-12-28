@@ -321,6 +321,11 @@
       return window.location.origin + window.location.pathname;
     }
 
+    function getOutletQrUrl() {
+      const base = getPortalBaseUrl();
+      return base + (base.includes("?") ? "&" : "?") + "qr=1";
+    }
+
     function buildCardUrl(phoneId) {
       return getPortalBaseUrl() + "?phone=" + encodeURIComponent(phoneId);
     }
