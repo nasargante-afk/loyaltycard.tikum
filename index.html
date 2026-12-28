@@ -131,8 +131,14 @@
       <p id="lookup-status" class="text-xs text-[#6B5B50]"></p>
     </section>
 
+    <!-- In-App Toast & Catch-up Badge -->
+    <div id="stamp-toast" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2B1E18] text-[#FDFADF] px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold border border-[#5C4033] max-w-[90vw] text-center"></div>
     <!-- Kartu Member Aktif -->
     <section id="card-section" class="no-print hidden space-y-4">
+      <div id="catchup-badge" class="hidden bg-[#EFE7DA] border border-[#5C4033] text-[#2B1E18] rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-3">
+        <span id="catchup-badge-text"></span>
+        <button id="catchup-badge-close" type="button" class="text-[11px] underline font-bold">Tutup</button>
+      </div>
       <div id="loyalty-card-capture" class="bg-white rounded-2xl p-5 border border-[#E2DACB] shadow-sm space-y-5">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -357,12 +363,116 @@
         remaining > 0 ? "Kurang " + String(remaining) + " lagi" : "Siap klaim reward!";
     }
 
+    const baseTitle = document.title;
+    const stampToastEl = document.getElementById("stamp-toast");
+    const catchupBadgeEl = document.getElementById("catchup-badge");
+    const catchupBadgeTextEl = document.getElementById("catchup-badge-text");
+    const catchupBadgeCloseBtn = document.getElementById("catchup-badge-close");
+    let toastTimeout = null;
+    let hasInitializedMemberListener = false;
+
+    function showStampToast(msg) {
+      if (!stampToastEl) return;
+      stampToastEl.textContent = msg;
+      stampToastEl.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        stampToastEl.classList.add("hidden");
+      }, 3600);
+    }
+
+    function showCatchUpBadge(msg) {
+      if (!catchupBadgeEl || !catchupBadgeTextEl) return;
+      catchupBadgeTextEl.textContent = msg;
+      catchupBadgeEl.classList.remove("hidden");
+    }
+
+    function setTabBadge(diff) {
+      document.title = "(+" + String(diff) + ") Stempel Baru — " + baseTitle;
+    }
+
+    function playStampDing() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (_) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        document.title = baseTitle;
+      }
+    });
+
+    catchupBadgeCloseBtn.addEventListener("click", () => {
+      catchupBadgeEl.classList.add("hidden");
+      if (currentMember) {
+        localStorage.setItem("tikum_seen_stamps_" + (currentMember.phone || currentPhone), String(Number(currentMember.stamps || 0)));
+      }
+    });
+
+    function handleStampNotification(phoneId, memberData) {
+      const currentStamps = Number(memberData.stamps || 0);
+      const lastTxId = String(memberData.lastTxId || "");
+      const lastAdded = Number(memberData.lastAddedStamps || 0);
+
+      const keySeen = "tikum_seen_stamps_" + phoneId;
+      const keyTx = "tikum_last_tx_" + phoneId;
+      const rawSeen = localStorage.getItem(keySeen);
+      const prevTx = localStorage.getItem(keyTx) || "";
+
+      if (rawSeen === null) {
+        localStorage.setItem(keySeen, String(currentStamps));
+        if (lastTxId) localStorage.setItem(keyTx, lastTxId);
+        return;
+      }
+
+      const prevSeen = Number(rawSeen);
+      const isNewTx = lastTxId ? lastTxId !== prevTx : currentStamps > prevSeen;
+
+      if (isNewTx && currentStamps > prevSeen) {
+        const diff = lastAdded > 0 ? lastAdded : (currentStamps - prevSeen);
+        const msgToast = "+" + String(diff) + " stempel masuk ke kartu Anda!";
+        const msgBadge = "Ada +" + String(diff) + " stempel baru sejak terakhir dibuka.";
+
+        showStampToast(msgToast);
+        showCatchUpBadge(msgBadge);
+        playStampDing();
+        if (document.hidden) {
+          setTabBadge(diff);
+        }
+        if (lastTxId) localStorage.setItem(keyTx, lastTxId);
+      } else if (lastTxId && lastTxId !== prevTx) {
+        localStorage.setItem(keyTx, lastTxId);
+      }
+
+      if (!hasInitializedMemberListener && currentStamps > prevSeen) {
+        const diff = lastAdded > 0 ? lastAdded : (currentStamps - prevSeen);
+        showCatchUpBadge("Ada +" + String(diff) + " stempel baru sejak terakhir dibuka.");
+      }
+
+      localStorage.setItem(keySeen, String(currentStamps));
+      hasInitializedMemberListener = true;
+    }
+
     async function subscribeMember(phoneId) {
       await ensureAuth();
 
       if (unsubSettings) unsubSettings();
       if (unsubMember) unsubMember();
 
+      hasInitializedMemberListener = false;
+      catchupBadgeEl.classList.add("hidden");
       currentPhone = phoneId;
       localStorage.setItem(STORAGE_PHONE_KEY, phoneId);
 
@@ -390,6 +500,7 @@
           currentMember = { id: snap.id, ...snap.data() };
           renderCard();
           renderMemberQr(currentMember.phone || phoneId);
+          handleStampNotification(currentMember.phone || phoneId, currentMember);
         } else {
           currentMember = { id: phoneId, phone: phoneId, name: "Pelanggan", stamps: 0, claims: 0 };
           renderCard();
