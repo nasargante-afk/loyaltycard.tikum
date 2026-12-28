@@ -193,6 +193,7 @@
 
   <script type="module">
     import { ensureAuth, db } from "./js/firebase.js";
+    import { APP_CONFIG } from "./js/config.js";
     import * as waMod from "./js/wa-share.js";
     import {
       collection,
@@ -204,7 +205,7 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const STORAGE_PHONE_KEY = "tikum_member_phone_v1";
+    const STORAGE_PHONE_KEY = (APP_CONFIG?.auth?.sessionKey ? APP_CONFIG.auth.sessionKey.replace("kasir", "member") : "tikum_member_phone_v1");
 
     const toggleOutletQrBtn = document.getElementById("toggle-outlet-qr-btn");
     const closeOutletQrBtn = document.getElementById("close-outlet-qr-btn");
@@ -240,7 +241,7 @@
 
     let currentPhone = "";
     let currentMember = null;
-    let maxStamps = 10;
+    let maxStamps = Number(APP_CONFIG?.loyalty?.defaultMaxStamps || 10);
     let unsubMember = null;
     let unsubSettings = null;
     let outletQrRendered = false;
@@ -261,6 +262,7 @@
     }
 
     function getPortalBaseUrl() {
+      if (APP_CONFIG?.brand?.portalUrl) return APP_CONFIG.brand.portalUrl;
       return window.location.origin + window.location.pathname;
     }
 
@@ -363,6 +365,43 @@
         remaining > 0 ? "Kurang " + String(remaining) + " lagi" : "Siap klaim reward!";
     }
 
+    function applyBrandConfig() {
+      const brand = APP_CONFIG?.brand || {};
+      const theme = APP_CONFIG?.theme || {};
+      const brandName = brand.name || "Titik Kumpul Coffee";
+      const handle = brand.handle || "@tikum.pangkep";
+      const tagline = brand.tagline || "Digital Loyalty";
+
+      document.title = `Loyalty Card — ${brandName}`;
+
+      const headerH1 = document.querySelector("header h1");
+      if (headerH1) headerH1.textContent = brandName;
+
+      const headerP = document.querySelector("header p");
+      if (headerP) headerP.textContent = `${handle} • ${tagline}`;
+
+      const posterH2 = document.querySelector("#outlet-qr-poster h2");
+      if (posterH2) posterH2.textContent = brandName;
+
+      if (theme.surface) {
+        document.body.style.backgroundColor = theme.surface;
+      }
+      if (theme.dark) {
+        const headerEl = document.querySelector("header");
+        if (headerEl) headerEl.style.backgroundColor = theme.dark;
+      }
+      if (theme.primary) {
+        const lookupBtn = document.querySelector("#lookup-form button[type='submit']");
+        if (lookupBtn) lookupBtn.style.backgroundColor = theme.primary;
+        if (shareWaBtn) shareWaBtn.style.backgroundColor = theme.primary;
+        if (saveCardBtn) saveCardBtn.style.borderColor = theme.primary;
+      }
+
+      stampProgressEl.textContent = `0 / ${maxStamps} stempel`;
+      stampRemainingEl.textContent = `Kurang ${maxStamps} lagi`;
+    }
+
+    applyBrandConfig();
     const baseTitle = document.title;
     const stampToastEl = document.getElementById("stamp-toast");
     const catchupBadgeEl = document.getElementById("catchup-badge");
@@ -533,7 +572,8 @@
         scale: 2
       });
       const link = document.createElement("a");
-      link.download = "qr-daftar-outlet-tikum.png";
+      const slug = String(APP_CONFIG?.brand?.outletId || "outlet").replace(/[^a-z0-9-_]+/gi, "-").toLowerCase();
+      link.download = `qr-daftar-${slug}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
@@ -593,7 +633,8 @@
         scale: 2
       });
       const link = document.createElement("a");
-      link.download = "loyalty-tikum-" + (currentMember.phone || currentPhone) + ".png";
+      const slug = String(APP_CONFIG?.brand?.outletId || "loyalty").replace(/[^a-z0-9-_]+/gi, "-").toLowerCase();
+      link.download = `loyalty-${slug}-${currentMember.phone || currentPhone}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
@@ -614,7 +655,9 @@
       const msg =
         "Halo " +
         (currentMember.name || "Pelanggan") +
-        ", stempel Titik Kumpul Coffee Anda saat ini " +
+        ", stempel " +
+        (APP_CONFIG?.brand?.name || "Titik Kumpul Coffee") +
+        " Anda saat ini " +
         String(stamps) +
         "/" +
         String(maxStamps) +
